@@ -1,0 +1,22 @@
+{
+  "name": "masak-apa-hari-ini",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi panduan memasak dari bahan yang ada di rumah, untuk menu hari ini, besok, dan 7 hari.",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap sync android && npx cap open android",
+    "ios": "npx cap sync ios && npx cap open ios",
+    "add:android": "npx cap add android",
+    "add:ios": "npx cap add ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "typescript": "^5.0.0"
+  }
+}
