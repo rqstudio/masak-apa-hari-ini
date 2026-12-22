@@ -1,0 +1,2353 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Masak Apa Hari Ini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef7ff; --ink:#17203a; --muted:#5b6785;
+  --card:rgba(255,255,255,.78); --card-solid:#ffffff;
+  --line:rgba(90,110,180,.18); --chip:rgba(255,255,255,.72);
+  --teal:#00b894; --cyan:#00b7eb; --violet:#7c5cff; --pink:#ff5fa2; --amber:#ffb020;
+  --grad:linear-gradient(92deg,#00c896,#00b7eb 38%,#7c5cff 72%,#ff5fa2);
+  --shadow:0 18px 45px rgba(64,72,160,.16);
+  --radius:24px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1026; --ink:#f2f5ff; --muted:#aeb9dd;
+    --card:rgba(20,28,58,.78); --card-solid:#16204a;
+    --line:rgba(160,180,255,.20); --chip:rgba(35,48,95,.72);
+    --shadow:0 18px 45px rgba(0,0,0,.42);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--bg); min-height:100vh; overflow-x:hidden;
+  padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+body::before{
+  content:""; position:fixed; inset:-25%; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(42% 34% at 12% 8%, rgba(0,255,190,.55), transparent 70%),
+    radial-gradient(46% 38% at 88% 4%, rgba(0,183,235,.50), transparent 70%),
+    radial-gradient(50% 42% at 78% 62%, rgba(255,95,162,.42), transparent 72%),
+    radial-gradient(48% 40% at 8% 84%, rgba(124,92,255,.45), transparent 72%),
+    linear-gradient(160deg,#eafff6 0%,#e6f4ff 34%,#f1eaff 68%,#ffeef6 100%);
+  animation:aurora 18s ease-in-out infinite alternate;
+}
+@media (prefers-color-scheme:dark){
+  body::before{background:
+    radial-gradient(42% 34% at 12% 8%, rgba(0,255,190,.34), transparent 70%),
+    radial-gradient(46% 38% at 88% 4%, rgba(0,183,235,.34), transparent 70%),
+    radial-gradient(50% 42% at 78% 62%, rgba(255,95,162,.30), transparent 72%),
+    radial-gradient(48% 40% at 8% 84%, rgba(124,92,255,.38), transparent 72%),
+    linear-gradient(160deg,#071226 0%,#0b1738 40%,#1a1240 72%,#2a1030 100%);}
+}
+@keyframes aurora{from{transform:rotate(0deg) scale(1)}to{transform:rotate(7deg) scale(1.09)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 30px}
+h1,h2,h3{font-family:"Baloo 2","Plus Jakarta Sans",system-ui,sans-serif;line-height:1.08;margin:0}
+p{margin:0}
+.hero{position:relative;padding:22px 4px 8px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:clamp(38px,7vw,68px);font-weight:800;letter-spacing:-.5px;max-width:760px}
+h1 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{margin-top:12px;font-size:clamp(15px,2.4vw,18px);line-height:1.55;color:var(--muted);max-width:680px;font-weight:600}
+.lang-toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(10px);flex:none;box-shadow:var(--shadow)}
+.lang-toggle button{border:0;background:transparent;min-width:52px;min-height:40px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted)}
+.lang-toggle button[aria-pressed="true"]{background:var(--grad);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;max-width:680px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;backdrop-filter:blur(12px)}
+.stat b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1}
+.stat span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px}
+.grid>main,.grid>aside{min-width:0}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);align-items:start}.sticky-col{position:sticky;top:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.card h2{font-size:26px;font-weight:800}
+.card .hint{color:var(--muted);font-weight:600;line-height:1.5;margin-top:6px;font-size:14.5px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.count-badge{background:var(--grad);color:#fff;font-weight:800;border-radius:999px;padding:7px 13px;font-size:13px;white-space:nowrap}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:42px;padding:9px 16px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 24px rgba(124,92,255,.35)}
+.btn.warn{color:#d6336c}
+.btn.small{min-height:38px;padding:7px 13px;font-size:13px}
+.btn[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
+.preset-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+@media(min-width:620px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.preset{border:0;text-align:left;border-radius:18px;padding:15px;color:#fff;min-height:86px;box-shadow:0 12px 26px rgba(64,72,160,.22)}
+.preset b{font-family:"Baloo 2",sans-serif;font-size:18px;display:block;line-height:1.15}
+.preset span{font-size:12.5px;font-weight:700;opacity:.92;line-height:1.4;display:block;margin-top:4px}
+.preset.p1{background:linear-gradient(135deg,#ff9a3d,#ff5fa2)}
+.preset.p2{background:linear-gradient(135deg,#00c896,#00b7eb)}
+.preset.p3{background:linear-gradient(135deg,#7c5cff,#00b7eb)}
+.custom-box{margin-top:16px;border:2px dashed rgba(124,92,255,.45);border-radius:18px;padding:16px;background:rgba(124,92,255,.07)}
+.custom-row{display:flex;gap:9px;margin-top:12px}
+.custom-row input{flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--chip);padding:11px 18px;font-weight:600;color:var(--ink)}
+.custom-row input::placeholder{color:var(--muted)}
+.chip-wrap{display:inline-flex;align-items:stretch}
+.chip-wrap .chip{border-radius:999px 0 0 999px}
+.chip-x{border:1.5px solid var(--line);border-left:0;background:var(--chip);border-radius:0 999px 999px 0;padding:8px 13px 8px 9px;font-weight:800;font-size:15px;color:#d6336c}
+.chip-wrap.on .chip-x{background:var(--grad);color:#fff;border-color:transparent}
+.search{width:100%;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--chip);padding:11px 18px;font-weight:600;margin-top:16px}
+.search::placeholder{color:var(--muted)}
+.cat-title{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;min-height:42px;padding:8px 15px;font-weight:700;font-size:14px;transition:transform .12s}
+.chip:hover{transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(0,183,235,.30)}
+.selected-line{margin-top:16px;font-size:14px;line-height:1.55;color:var(--muted);font-weight:600}
+.selected-line b{color:var(--ink)}
+.pref-block{margin-top:18px}
+.pref-block>span{display:block;font-weight:800;margin-bottom:9px}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card-solid);font-size:20px;font-weight:800;box-shadow:0 4px 12px rgba(64,72,160,.15)}
+.stepper output{min-width:86px;text-align:center;font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.plan-section{margin-top:18px}
+.plan-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+@media(min-width:860px){.plan-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:30px 20px;text-align:center;color:var(--muted);font-weight:600;line-height:1.6;margin-top:16px}
+.empty .big{font-family:"Baloo 2",sans-serif;font-size:24px;color:var(--ink);display:block;margin-bottom:6px}
+.recipe{border-radius:22px;overflow:hidden;background:var(--card-solid);border:1px solid var(--line);display:flex;flex-direction:column}
+.recipe-head{padding:18px;color:#fff;position:relative;overflow:hidden}
+.recipe-head::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.18);right:-55px;top:-75px}
+.recipe-head::before{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.14);right:55px;bottom:-55px}
+.day-label{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.95;position:relative;z-index:1}
+.recipe-head h3{font-size:27px;font-weight:800;margin-top:5px;position:relative;z-index:1;max-width:88%}
+.recipe-desc{margin-top:7px;font-size:14px;line-height:1.5;font-weight:600;opacity:.96;position:relative;z-index:1;max-width:92%}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;position:relative;z-index:1}
+.meta{background:rgba(255,255,255,.24);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800}
+.recipe-body{padding:17px 18px 18px;display:flex;flex-direction:column;gap:13px;flex:1}
+.match-bar{height:10px;border-radius:999px;background:rgba(120,130,180,.18);overflow:hidden}
+.match-bar i{display:block;height:100%;border-radius:999px;background:var(--grad)}
+.match-text{font-size:13.5px;font-weight:800}
+.ing-group h4{margin:0 0 7px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ing-list{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14.5px;font-weight:600;line-height:1.45}
+.ing-list li{display:flex;gap:8px}
+.ing-list .mark{flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;margin-top:1px}
+.have .mark{background:rgba(0,200,150,.18);color:#00896b}
+.need .mark{background:rgba(255,176,32,.22);color:#a86a00}
+@media(prefers-color-scheme:dark){.have .mark{color:#4dffd2}.need .mark{color:#ffd166}}
+.tip{background:rgba(124,92,255,.10);border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;font-weight:600}
+.recipe-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.shop-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--chip);border-radius:14px;padding:11px 14px;min-height:48px;font-weight:700;margin-top:8px}
+.shop-item .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--violet);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.shop-item[aria-pressed="true"]{opacity:.62;text-decoration:line-through}
+.shop-item[aria-pressed="true"] .box{background:var(--teal);border-color:var(--teal)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.list-item{border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:14px 16px;margin-top:10px}
+.list-item b{font-family:"Baloo 2",sans-serif;font-size:17px}
+.list-item .sub{color:var(--muted);font-size:13px;font-weight:600;line-height:1.5;margin-top:3px}
+.stale{margin-top:14px;background:rgba(255,176,32,.18);border:1px solid rgba(255,176,32,.5);border-radius:14px;padding:11px 14px;font-weight:700;font-size:14px;line-height:1.5}
+.bottom-bar{position:sticky;top:10px;z-index:40;max-width:760px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px;backdrop-filter:blur(18px);box-shadow:0 18px 42px rgba(40,48,120,.30);display:flex;align-items:center;gap:10px}
+.bottom-bar .info{flex:1;padding-left:14px;font-weight:800;font-size:14px;line-height:1.3;min-width:0}
+.bottom-bar .info span{display:block;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.generate-btn{border:0;background:var(--grad);color:#fff;border-radius:999px;min-height:54px;padding:12px 24px;font-family:"Baloo 2",sans-serif;font-size:18px;font-weight:800;box-shadow:0 12px 26px rgba(255,95,162,.35);flex:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,14,38,.58);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card-solid);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:760px){.modal{align-items:center;padding:20px}.sheet{border-radius:28px}}
+.sheet h3{font-size:30px;font-weight:800;padding-right:52px}
+.close-x{position:sticky;float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);font-size:18px;font-weight:900;z-index:2}
+.progress{height:10px;border-radius:999px;background:rgba(120,130,180,.18);overflow:hidden;margin:16px 0}
+.progress i{display:block;height:100%;background:var(--grad);transition:width .25s}
+.step-text{font-size:19px;line-height:1.65;font-weight:600;min-height:96px}
+.timer-box{background:rgba(0,183,235,.10);border-radius:18px;padding:15px;margin-top:16px}
+.timer-display{font-family:"Baloo 2",sans-serif;font-size:42px;font-weight:800;line-height:1}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:80;background:#17203a;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.footer-note{margin-top:18px;text-align:center;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6;padding:0 12px}
+.help-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:48px;padding:9px 18px;font-weight:800;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+.help-panel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.help-panel h2{font-size:24px;font-weight:800}
+.help-steps{margin:14px 0 0;padding-left:22px;line-height:1.65;font-weight:600;color:var(--muted)}
+.help-steps b{color:var(--ink)}
+.chip.prio{box-shadow:0 0 0 3px rgba(255,176,32,.85)}
+.prio-note{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55}
+.nutri{border-top:1px dashed var(--line);padding-top:11px}
+.nutri h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.nutri-row{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px;font-size:13px;font-weight:700;margin-top:5px}
+.nutri-bar{height:8px;border-radius:999px;background:rgba(120,130,180,.18);overflow:hidden}
+.nutri-bar i{display:block;height:100%;border-radius:999px}
+.nutri-label{margin-top:9px;font-size:13.5px;font-weight:800}
+.week-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
+@media(min-width:620px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1020px){.week-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.week-card{border-radius:20px;overflow:hidden;background:var(--card-solid);border:1px solid var(--line);display:flex;flex-direction:column}
+.week-head{padding:14px 16px;color:#fff}
+.week-head h3{font-size:20px;font-weight:800;margin-top:3px}
+.week-body{padding:13px 16px 15px;display:flex;flex-direction:column;gap:9px;flex:1}
+.week-body .sub{color:var(--muted);font-size:13px;font-weight:600;line-height:1.5}
+@media(max-width:640px){
+  .wrap{padding-top:12px}
+  .hero{padding-top:10px}
+  .hero-top{margin-bottom:10px}
+  .lang-toggle button{min-width:46px;min-height:38px}
+  h1{font-size:42px}
+  .hero-sub{font-size:15px;line-height:1.5;margin-top:9px}
+  .stats{margin-top:14px;gap:8px}
+  .stat{padding:10px 11px}
+  .stat b{font-size:22px}
+  .stat span{font-size:11.5px}
+  .grid{margin-top:14px}
+  .card{padding:17px}
+  .preset{min-height:76px}
+}
+</style>
+<meta name="theme-color" content="#0a1026" />
+<meta name="description" content="Pilih bahan yang sudah ada di rumah, lalu temukan menu untuk hari ini dan besok." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Masak Apa" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="icons/favicon.png" />
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" data-i18n="helpBtn">Cara pakai</button>
+      <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1><span data-i18n="titleA">Masak Apa</span> <span class="grad-text" data-i18n="titleB">Hari Ini?</span></h1>
+    <p class="hero-sub" data-i18n="subtitle">Pilih bahan yang sudah ada di rumah, lalu temukan menu untuk hari ini dan besok — perencanaan masak yang sederhana dan menyenangkan untuk setiap dapur.</p>
+    <div class="help-panel hidden" id="helpPanel">
+      <div class="section-head">
+        <h2 data-i18n="helpTitle">Cara pakai</h2>
+        <button type="button" class="btn small" id="helpClose" data-i18n="helpClose">Tutup</button>
+      </div>
+      <ol class="help-steps">
+        <li data-i18n="help1">Ketuk bahan yang ada di rumah, atau pakai preset dan mode sisa makanan.</li>
+        <li data-i18n="help2">Bahan yang mau habis atau hampir basi: nyalakan mode Pakai dulu, lalu ketuk bahannya.</li>
+        <li data-i18n="help3">Atur porsi, level pedas, waktu, dan mode hemat atau untuk anak.</li>
+        <li data-i18n="help4">Ketuk Buat Menu untuk hari ini &amp; besok, atau buat rencana 7 hari sekalian.</li>
+        <li data-i18n="help5">Masak dengan mode langkah demi langkah, timer, dan tombol dengarkan. Riwayat dan favoritmu tersimpan di perangkat ini.</li>
+      </ol>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="statPlans">0</b><span data-i18n="statPlans">Rencana dibuat</span></div>
+      <div class="stat"><b id="statFavs">0</b><span data-i18n="statFavs">Resep favorit</span></div>
+      <div class="stat"><b id="statCooked">0</b><span data-i18n="statCooked">Sudah dimasak</span></div>
+    </div>
+  </header>
+
+  <div class="bottom-bar">
+    <div class="info"><span id="bottomInfo">Pilih bahan dulu ya</span><span id="bottomSub">lalu ketuk Buat Menu</span></div>
+    <button type="button" class="generate-btn" id="generateBtn" data-i18n="generate">Buat Menu</button>
+  </div>
+
+  <div class="grid">
+    <main>
+      <section class="card" aria-labelledby="ingTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="ingTitle" data-i18n="ingTitle">Bahan di rumah</h2>
+            <p class="hint" data-i18n="ingHint">Ketuk semua bahan yang kamu punya. Makin banyak yang dipilih, makin pas menunya.</p>
+          </div>
+          <span class="count-badge" id="selectedCount">0 bahan</span>
+        </div>
+
+        <div class="preset-grid">
+          <button type="button" class="preset p1" data-preset="hemat"><b data-i18n="presetHemat">Hemat Anak Kos</b><span data-i18n="presetHematSub">Telur, tempe, tahu &amp; sayur murah</span></button>
+          <button type="button" class="preset p2" data-preset="sehat"><b data-i18n="presetSehat">Sehat &amp; Ringan</b><span data-i18n="presetSehatSub">Ayam, bayam, brokoli, tanpa pedas</span></button>
+          <button type="button" class="preset p3" data-preset="satset"><b data-i18n="presetSatset">Sat-set 15 Menit</b><span data-i18n="presetSatsetSub">Mie, telur, sosis — cepat beres</span></button>
+        </div>
+
+        <p class="prio-note" data-i18n="leftoverTitle">Punya sisa makanan? Ketuk, bahannya langsung dipilih dan diprioritaskan:</p>
+        <div class="btn-row" style="margin-top:9px">
+          <button type="button" class="btn small" data-leftover="nasi" data-i18n="leftNasi">Sisa nasi</button>
+          <button type="button" class="btn small" data-leftover="ayam" data-i18n="leftAyam">Sisa ayam</button>
+          <button type="button" class="btn small" data-leftover="sayur" data-i18n="leftSayur">Sisa sayur</button>
+          <button type="button" class="btn small" data-leftover="tempetahu" data-i18n="leftTempe">Sisa tempe/tahu</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="prioToggle" aria-pressed="false" data-i18n="prioToggle">⏰ Mode pakai dulu</button>
+        </div>
+        <p class="prio-note" id="prioHint" data-i18n="prioHint">Nyalakan mode ini lalu ketuk bahan yang mau habis atau hampir basi — menu akan memprioritaskan bahan itu.</p>
+
+        <div class="custom-box">
+          <label for="customInput"><b data-i18n="customTitle">Punya bahan lain?</b></label>
+          <p class="hint" data-i18n="customHint">Tulis bahan yang tidak ada di daftar bawah, lalu ketuk Tambah. Bahanmu langsung terpilih dan ikut dihitung.</p>
+          <div class="custom-row">
+            <input id="customInput" type="text" maxlength="40" autocomplete="off" data-i18n-ph="customPh" placeholder="misalnya: daun singkong">
+            <button type="button" class="btn primary" id="customAddBtn" data-i18n="customAdd">Tambah</button>
+          </div>
+        </div>
+
+        <div id="ingredientGroups"></div>
+        <p class="selected-line" id="selectedLine"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="popularBtn" data-i18n="popular">Paket bahan populer</button>
+          <button type="button" class="btn" id="surpriseBtn" data-i18n="surprise">Kejutan — acak bahan</button>
+          <button type="button" class="btn warn" id="clearBtn" data-i18n="clearAll">Hapus semua bahan</button>
+        </div>
+      </section>
+
+      <section class="card plan-section" id="planSection" aria-labelledby="planTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="planTitle" data-i18n="planTitle">Menu hari ini &amp; besok</h2>
+            <p class="hint" data-i18n="planHint">Disusun dari 82 resep rumahan lokal yang paling cocok dengan bahanmu. Tidak suka? Ganti menunya.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="weekBtn" data-i18n="weekBtn">Buat rencana 7 hari</button>
+        </div>
+        <div id="staleBox"></div>
+        <div id="planArea"></div>
+        <div id="shoppingArea"></div>
+        <div id="weekArea"></div>
+      </section>
+    </main>
+
+    <aside class="sticky-col">
+      <section class="card" aria-labelledby="prefTitle">
+        <h2 id="prefTitle" data-i18n="prefTitle">Selera &amp; kebutuhan</h2>
+        <p class="hint" data-i18n="prefHint">Atur sekali, menu langsung menyesuaikan.</p>
+        <div class="pref-block">
+          <span data-i18n="portions">Porsi</span>
+          <div class="stepper">
+            <button type="button" id="portionMinus" aria-label="-">−</button>
+            <output id="portionOut">2 porsi</output>
+            <button type="button" id="portionPlus" aria-label="+">+</button>
+          </div>
+        </div>
+        <div class="pref-block">
+          <span data-i18n="spice">Level pedas</span>
+          <div class="seg" id="spiceSeg">
+            <button type="button" class="btn small" data-spice="0" aria-pressed="false" data-i18n="spice0">Tidak pedas</button>
+            <button type="button" class="btn small" data-spice="1" aria-pressed="true" data-i18n="spice1">Sedang</button>
+            <button type="button" class="btn small" data-spice="2" aria-pressed="false" data-i18n="spice2">Pedas nampol</button>
+          </div>
+        </div>
+        <div class="pref-block">
+          <span data-i18n="maxTime">Waktu masak maksimal</span>
+          <div class="seg" id="timeSeg">
+            <button type="button" class="btn small" data-time="0" aria-pressed="true" data-i18n="timeAny">Bebas</button>
+            <button type="button" class="btn small" data-time="15" aria-pressed="false">≤ 15 <span data-i18n="minutes">menit</span></button>
+            <button type="button" class="btn small" data-time="30" aria-pressed="false">≤ 30 <span data-i18n="minutes">menit</span></button>
+          </div>
+        </div>
+        <div class="pref-block">
+          <span data-i18n="avoid">Pantangan</span>
+          <div class="seg" id="avoidSeg">
+            <button type="button" class="btn small" data-avoid="seafood" aria-pressed="false" data-i18n="avoidSeafood">Tanpa seafood</button>
+            <button type="button" class="btn small" data-avoid="meat" aria-pressed="false" data-i18n="avoidMeat">Tanpa daging sapi</button>
+            <button type="button" class="btn small" data-avoid="vegetarian" aria-pressed="false" data-i18n="avoidVeg">Vegetarian (telur boleh)</button>
+          </div>
+        </div>
+        <div class="pref-block">
+          <span data-i18n="modeTitle">Mode khusus</span>
+          <div class="seg" id="modeSeg">
+            <button type="button" class="btn small" data-mode="hemat" aria-pressed="false" data-i18n="modeHemat">Mode hemat</button>
+            <button type="button" class="btn small" data-mode="anak" aria-pressed="false" data-i18n="modeAnak">Untuk anak (tidak pedas)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card plan-section" aria-labelledby="collTitle">
+        <h2 id="collTitle" data-i18n="collTitle">Koleksiku</h2>
+        <p class="hint" data-i18n="collHint">Riwayat rencana dan resep favoritmu.</p>
+        <div class="tabs">
+          <button type="button" class="btn small" id="tabHistory" aria-pressed="true" data-i18n="tabHistory">Riwayat</button>
+          <button type="button" class="btn small" id="tabFavs" aria-pressed="false" data-i18n="tabFavs">Favorit</button>
+          <button type="button" class="btn small" id="tabCooked" aria-pressed="false" data-i18n="tabCooked">Sudah dimasak</button>
+        </div>
+        <input id="collSearch" class="search" type="search" data-i18n-ph="searchColl" placeholder="Cari menu…">
+        <div id="collectionArea"></div>
+      </section>
+    </aside>
+  </div>
+  <p class="footer-note" data-i18n="footer">Resep, pencocokan bahan, dan penyusunan menu semuanya berjalan di perangkat ini — gratis untuk semua orang, di mana pun. Dibuat dengan sepenuh hati oleh @rqstudio.</p>
+</div>
+
+<div class="modal" id="cookModal" role="dialog" aria-modal="true" aria-labelledby="cookTitle">
+  <div class="sheet">
+    <button type="button" class="close-x" id="cookClose" aria-label="Close">✕</button>
+    <div class="day-label" id="cookDay" style="color:var(--violet)"></div>
+    <h3 id="cookTitle"></h3>
+    <p class="hint" id="cookMeta"></p>
+    <div id="cookIngredients"></div>
+    <div class="progress"><i id="cookProgress"></i></div>
+    <p class="match-text" id="cookStepLabel"></p>
+    <p class="step-text" id="cookStepText"></p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="listenBtn" data-i18n="listenStep">🔊 Dengarkan langkah</button>
+      <button type="button" class="btn hidden" id="stepTimerBtn"></button>
+    </div>
+    <div class="timer-box">
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="btn-row">
+        <button type="button" class="btn small" data-timer="60">1 <span data-i18n="minutes">menit</span></button>
+        <button type="button" class="btn small" data-timer="180">3 <span data-i18n="minutes">menit</span></button>
+        <button type="button" class="btn small" data-timer="300">5 <span data-i18n="minutes">menit</span></button>
+        <button type="button" class="btn small" data-timer="600">10 <span data-i18n="minutes">menit</span></button>
+        <button type="button" class="btn small primary" id="timerToggle" data-i18n="timerStart">Mulai timer</button>
+        <button type="button" class="btn small" id="timerReset" data-i18n="timerReset">Ulangi</button>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:space-between">
+      <button type="button" class="btn" id="cookPrev" data-i18n="prevStep">← Langkah sebelumnya</button>
+      <button type="button" class="btn primary" id="cookNext" data-i18n="nextStep">Langkah berikutnya →</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* Masak Apa Hari Ini.
+   Semua logika (database resep, pencocokan bahan, penyusunan menu)
+   berjalan di perangkat ini. Data sesi disimpan di memori. */
+var LANG = "id"; /* default Bahasa Indonesia */
+var L = function(){ return LANG === "id" ? 0 : 1; };
+
+var T = {
+  titleA:["Masak Apa","What to Cook"],
+  titleB:["Hari Ini?","Today?"],
+  subtitle:["Pilih bahan yang sudah ada di rumah, lalu temukan menu untuk hari ini dan besok — perencanaan masak yang sederhana dan menyenangkan untuk setiap dapur.",
+            "Choose the ingredients you already have at home, and discover what to cook today and tomorrow — simple, delightful meal planning for every kitchen."],
+  statPlans:["Rencana dibuat","Plans made"],
+  statFavs:["Resep favorit","Favourite recipes"],
+  statCooked:["Sudah dimasak","Cooked"],
+  ingTitle:["Bahan di rumah","Ingredients at home"],
+  ingHint:["Ketuk semua bahan yang kamu punya. Makin banyak yang dipilih, makin pas menunya.","Tap everything you have. The more you pick, the better the menu fits."],
+  presetHemat:["Hemat Anak Kos","Budget Student"],
+  presetHematSub:["Telur, tempe, tahu & sayur murah","Eggs, tempeh, tofu & cheap greens"],
+  presetSehat:["Sehat & Ringan","Healthy & Light"],
+  presetSehatSub:["Ayam, bayam, brokoli, tanpa pedas","Chicken, spinach, broccoli, no spice"],
+  presetSatset:["Sat-set 15 Menit","15-Minute Quick Fix"],
+  presetSatsetSub:["Mie, telur, sosis — cepat beres","Noodles, eggs, sausage — done fast"],
+  customTitle:["Punya bahan lain?","Have another ingredient?"],
+  customHint:["Tulis bahan yang tidak ada di daftar bawah, lalu ketuk Tambah. Bahanmu langsung terpilih dan ikut dihitung.",
+              "Type an ingredient that is not in the list below, then tap Add. It is selected right away and counted in."],
+  customPh:["misalnya: daun singkong","e.g. cassava leaves"],
+  customAdd:["Tambah","Add"],
+  customCat:["Bahan tambahanmu","Your added ingredients"],
+  customRemove:["Hapus bahan","Remove ingredient"],
+  toastCustomAdded:["Bahan ditambahkan","Ingredient added"],
+  toastCustomDup:["Bahan itu sudah terpilih","That ingredient is already selected"],
+  popular:["Paket bahan populer","Popular ingredient pack"],
+  surprise:["Kejutan — acak bahan","Surprise — random ingredients"],
+  clearAll:["Hapus semua bahan","Clear all ingredients"],
+  planTitle:["Menu hari ini & besok","Today & tomorrow's menu"],
+  planHint:["Disusun dari 82 resep rumahan lokal yang paling cocok dengan bahanmu. Tidak suka? Ganti menunya.","Built from 82 local home recipes that best match your ingredients. Not feeling it? Swap the menu."],
+  prefTitle:["Selera & kebutuhan","Taste & needs"],
+  prefHint:["Atur sekali, menu langsung menyesuaikan.","Set it once and the menu adapts."],
+  portions:["Porsi","Servings"],
+  portionUnit:["porsi","servings"],
+  spice:["Level pedas","Spice level"],
+  spice0:["Tidak pedas","No spice"],
+  spice1:["Sedang","Medium"],
+  spice2:["Pedas nampol","Extra hot"],
+  maxTime:["Waktu masak maksimal","Maximum cooking time"],
+  timeAny:["Bebas","Any"],
+  minutes:["menit","min"],
+  avoid:["Pantangan","Avoid"],
+  avoidSeafood:["Tanpa seafood","No seafood"],
+  avoidMeat:["Tanpa daging sapi","No beef"],
+  avoidVeg:["Vegetarian (telur boleh)","Vegetarian (eggs OK)"],
+  collTitle:["Koleksiku","My collection"],
+  collHint:["Riwayat rencana dan resep favoritmu.","Your plan history and favourite recipes."],
+  tabHistory:["Riwayat","History"],
+  tabFavs:["Favorit","Favourites"],
+  searchColl:["Cari menu…","Search menus…"],
+  footer:["Resep, pencocokan bahan, dan penyusunan menu semuanya berjalan di perangkat ini — gratis untuk semua orang, di mana pun. Dibuat dengan sepenuh hati oleh @rqstudio.",
+          "Recipes, ingredient matching, and meal planning happen right on your device — free for everyone, everywhere. Made with care by @rqstudio."],
+  generate:["Buat Menu","Plan Menu"],
+  timerStart:["Mulai timer","Start timer"],
+  timerPause:["Jeda","Pause"],
+  timerReset:["Ulangi","Reset"],
+  prevStep:["← Langkah sebelumnya","← Previous step"],
+  nextStep:["Langkah berikutnya →","Next step →"],
+  finishCook:["Selesai — tandai sudah dimasak","Done — mark as cooked"],
+  ingredients:["bahan","ingredients"],
+  selectedNone:["Belum ada bahan dipilih. Ketuk bahan di atas, tambahkan bahanmu sendiri, pakai preset, atau tekan Kejutan.","No ingredients picked yet. Tap ingredients above, add your own, use a preset, or hit Surprise."],
+  selectedPrefix:["Bahan terpilih:","Selected:"],
+  bottomPick:["Pilih bahan dulu ya","Pick ingredients first"],
+  bottomThen:["lalu ketuk Buat Menu","then tap Plan Menu"],
+  bottomReady:["siap jadi menu","ready to plan"],
+  bottomTap:["Ketuk Buat Menu di samping","Tap Plan Menu"],
+  emptyTitle:["Menu belum dibuat","No menu yet"],
+  emptyBody:["Pilih bahan yang ada di rumah, atur selera, lalu ketuk tombol Buat Menu. Menu hari ini dan besok akan muncul di sini.",
+             "Pick the ingredients you have, set your taste, then tap Plan Menu. Today's and tomorrow's menus will appear here."],
+  today:["Hari ini","Today"],
+  tomorrow:["Besok","Tomorrow"],
+  match:["cocok dengan bahanmu","match with your ingredients"],
+  haveTitle:["Sudah ada di rumah","Already at home"],
+  needTitle:["Perlu dibeli / disiapkan","Need to buy / prepare"],
+  needNone:["Tidak ada — semua bahan utama sudah ada.","None — you have all the main ingredients."],
+  cookNow:["Masak sekarang","Cook now"],
+  swap:["Ganti menu","Swap menu"],
+  fav:["Favorit","Favourite"],
+  unfav:["Favorit ✓","Favourite ✓"],
+  copy:["Salin resep","Copy recipe"],
+  share:["Bagikan","Share"],
+  cookedBtn:["Sudah dimasak","Cooked it"],
+  cookedDone:["Sudah dimasak ✓","Cooked ✓"],
+  spiceNote0:["Level tidak pedas: lewati atau kurangi cabainya.","No-spice level: skip or reduce the chili."],
+  spiceNote2:["Level pedas nampol: tambahkan cabai rawit sesuai selera.","Extra-hot level: add bird's eye chili to taste."],
+  shopTitle:["Daftar belanja","Shopping list"],
+  shopHint:["Bahan yang kurang untuk menu hari ini & besok. Ketuk untuk menandai sudah dibeli.","Missing ingredients for today & tomorrow. Tap to mark as bought."],
+  shopEmpty:["Hebat — tidak ada yang perlu dibeli. Semua bahan sudah ada di rumah.","Great — nothing to buy. Everything is already at home."],
+  copyShop:["Salin daftar belanja","Copy shopping list"],
+  stale:["Bahan atau selera berubah sejak menu dibuat. Ketuk Buat Menu untuk menyusun ulang.","Ingredients or taste changed since this menu was made. Tap Plan My Menu to rebuild it."],
+  histEmpty:["Belum ada riwayat. Buat menu pertamamu, nanti tercatat di sini.","No history yet. Make your first menu and it will be recorded here."],
+  favEmpty:["Belum ada favorit. Ketuk tombol Favorit pada resep yang kamu suka.","No favourites yet. Tap Favourite on a recipe you like."],
+  noResults:["Tidak ada yang cocok dengan pencarianmu.","Nothing matches your search."],
+  reuse:["Pakai bahan ini lagi","Reuse these ingredients"],
+  view:["Lihat menu","View menu"],
+  remove:["Hapus","Remove"],
+  stepOf:["Langkah","Step"],
+  of:["dari","of"],
+  toastPickFirst:["Pilih minimal 2 bahan dulu ya","Pick at least 2 ingredients first"],
+  toastPlan:["Menu hari ini & besok siap!","Today & tomorrow's menu is ready!"],
+  toastCopied:["Tersalin","Copied"],
+  toastShared:["Siap dibagikan","Ready to share"],
+  toastFavAdd:["Ditambah ke favorit","Added to favourites"],
+  toastFavRemove:["Dihapus dari favorit","Removed from favourites"],
+  toastCooked:["Mantap, tercatat sudah dimasak","Nice, marked as cooked"],
+  toastPreset:["Bahan preset dipilih — ketuk Buat Menu","Preset ingredients picked — tap Plan My Menu"],
+  toastSurprise:["Bahan acak dipilih — ketuk Buat Menu","Random ingredients picked — tap Plan My Menu"],
+  toastTimerDone:["Timer selesai!","Timer done!"],
+  toastSwapped:["Menu diganti","Menu swapped"],
+  helpBtn:["Cara pakai","How to use"],
+  helpTitle:["Cara pakai","How to use"],
+  helpClose:["Tutup","Close"],
+  help1:["Ketuk bahan yang ada di rumah, atau pakai preset dan mode sisa makanan.","Tap the ingredients you have at home, or use a preset or leftover mode."],
+  help2:["Bahan yang mau habis atau hampir basi: nyalakan mode Pakai dulu, lalu ketuk bahannya.","For ingredients about to run out or spoil: turn on Use-first mode, then tap them."],
+  help3:["Atur porsi, level pedas, waktu, dan mode hemat atau untuk anak.","Set servings, spice level, cooking time, and budget or kids mode."],
+  help4:["Ketuk Buat Menu untuk hari ini & besok, atau buat rencana 7 hari sekalian.","Tap Plan Menu for today & tomorrow, or build a full 7-day plan."],
+  help5:["Masak dengan mode langkah demi langkah, timer, dan tombol dengarkan. Riwayat dan favoritmu tersimpan di perangkat ini.","Cook with step-by-step mode, timers, and the listen button. Your history and favourites are saved on this device."],
+  leftoverTitle:["Punya sisa makanan? Ketuk, bahannya langsung dipilih dan diprioritaskan:","Got leftovers? Tap one — its ingredients are picked and prioritised:"],
+  leftNasi:["Sisa nasi","Leftover rice"],
+  leftAyam:["Sisa ayam","Leftover chicken"],
+  leftSayur:["Sisa sayur","Leftover vegetables"],
+  leftTempe:["Sisa tempe/tahu","Leftover tempeh/tofu"],
+  prioToggle:["⏰ Mode pakai dulu","⏰ Use-first mode"],
+  prioHint:["Nyalakan mode ini lalu ketuk bahan yang mau habis atau hampir basi — menu akan memprioritaskan bahan itu.","Turn this on, then tap ingredients that are about to run out or spoil — the menu will prioritise them."],
+  prioOn:["Mode pakai dulu nyala — ketuk bahan yang harus dipakai duluan.","Use-first mode is on — tap ingredients that must be used first."],
+  prioOff:["Mode pakai dulu mati.","Use-first mode is off."],
+  prioList:["Pakai dulu:","Use first:"],
+  toastLeftover:["Bahan sisa dipilih & diprioritaskan — ketuk Buat Menu","Leftover ingredients picked & prioritised — tap Plan Menu"],
+  weekBtn:["Buat rencana 7 hari","Build a 7-day plan"],
+  weekTitle:["Rencana 7 hari","7-day plan"],
+  weekHint:["Tujuh menu berbeda dari bahanmu, tanpa mengulang. Ketuk Masak untuk mulai, atau Ganti kalau kurang sreg.","Seven different menus from your ingredients, no repeats. Tap Cook to start, or Swap if it doesn't suit."],
+  weekShopTitle:["Daftar belanja seminggu","Weekly shopping list"],
+  weekShopHint:["Bahan yang kurang untuk 7 hari. Ketuk untuk menandai sudah dibeli, atau salin untuk WhatsApp.","Missing ingredients for the week. Tap to mark as bought, or copy it for WhatsApp."],
+  copyWa:["Salin untuk WhatsApp","Copy for WhatsApp"],
+  toastWeek:["Rencana 7 hari siap!","Your 7-day plan is ready!"],
+  dayN:["Hari","Day"],
+  modeTitle:["Mode khusus","Special modes"],
+  modeHemat:["Mode hemat","Budget mode"],
+  modeAnak:["Untuk anak (tidak pedas)","For kids (no spice)"],
+  tabCooked:["Sudah dimasak","Cooked"],
+  cookedEmpty:["Belum ada menu yang ditandai sudah dimasak.","No menus marked as cooked yet."],
+  uncook:["Batalkan tanda","Unmark"],
+  nutriTitle:["Perkiraan gizi","Nutrition estimate"],
+  nutriProtein:["Protein","Protein"],
+  nutriVeg:["Sayur","Vegetables"],
+  nutriCarb:["Karbohidrat","Carbs"],
+  nutriBalanced:["Seimbang — ada protein, sayur, dan karbohidrat.","Balanced — protein, vegetables, and carbs included."],
+  nutriLessVeg:["Kurang sayur — tambahkan sayur pendamping ya.","Low on vegetables — add a vegetable side."],
+  nutriLessProtein:["Kurang protein — tambahkan telur, tempe, atau lauk lain.","Low on protein — add egg, tempeh, or another protein."],
+  nutriLight:["Ringan — cocok ditemani nasi atau lauk lain.","Light — pair it with rice or another dish."],
+  nutriNote:["Perkiraan kasar dari bahan utama, bukan saran medis.","A rough estimate from the main ingredients, not medical advice."],
+  listenStep:["🔊 Dengarkan langkah","🔊 Listen to step"],
+  listenStop:["⏹ Berhenti","⏹ Stop"],
+  toastNoVoice:["Suara perangkat tidak tersedia di browser ini.","Device voice is not available in this browser."],
+  stepTimer:["⏱ Timer langkah ini","⏱ Timer for this step"],
+  tagHemat:["Hemat","Budget"],
+  tagSehat:["Sehat","Healthy"],
+  tagCepat:["Cepat","Quick"],
+  tagKeluarga:["Keluarga","Family"],
+  tagSnack:["Camilan","Snack"]
+};
+function t(key){ var v=T[key]; return v ? v[L()] : key; }
+
+var CATS = [
+  ["protein",["Protein","Protein"]],
+  ["sayur",["Sayur","Vegetables"]],
+  ["bumbu",["Bumbu & pelengkap","Seasoning & extras"]],
+  ["pokok",["Bahan pokok","Staples"]]
+];
+/* id, category, [nama ID, nama EN] */
+var INGREDIENTS = [
+  ["telur","protein",["Telur","Eggs"]],["tempe","protein",["Tempe","Tempeh"]],
+  ["tahu","protein",["Tahu","Tofu"]],["ayam","protein",["Ayam","Chicken"]],
+  ["daging","protein",["Daging sapi","Beef"]],["ikan","protein",["Ikan","Fish"]],
+  ["udang","protein",["Udang","Shrimp"]],["sosis","protein",["Sosis","Sausage"]],
+  ["bakso","protein",["Bakso","Meatballs"]],
+  ["kangkung","sayur",["Kangkung","Water spinach"]],["bayam","sayur",["Bayam","Spinach"]],
+  ["wortel","sayur",["Wortel","Carrot"]],["kentang","sayur",["Kentang","Potato"]],
+  ["kol","sayur",["Kol","Cabbage"]],["buncis","sayur",["Buncis","Green beans"]],
+  ["kacangpanjang","sayur",["Kacang panjang","Long beans"]],["jagung","sayur",["Jagung","Corn"]],
+  ["tomat","sayur",["Tomat","Tomato"]],["terong","sayur",["Terong","Eggplant"]],
+  ["labusiam","sayur",["Labu siam","Chayote"]],["tauge","sayur",["Tauge","Bean sprouts"]],
+  ["sawi","sayur",["Sawi","Mustard greens"]],["brokoli","sayur",["Brokoli","Broccoli"]],
+  ["jamur","sayur",["Jamur","Mushrooms"]],["timun","sayur",["Timun","Cucumber"]],
+  ["ubi","sayur",["Ubi","Sweet potato"]],["kemangi","sayur",["Kemangi","Lemon basil"]],
+  ["seledri","sayur",["Seledri","Celery"]],["pisang","sayur",["Pisang","Banana"]],
+  ["singkong","sayur",["Singkong","Cassava"]],
+  ["cabai","bumbu",["Cabai","Chili"]],["bawangmerah","bumbu",["Bawang merah","Shallot"]],
+  ["bawangputih","bumbu",["Bawang putih","Garlic"]],["bawangbombay","bumbu",["Bawang bombay","Onion"]],
+  ["daunbawang","bumbu",["Daun bawang","Spring onion"]],["santan","bumbu",["Santan","Coconut milk"]],
+  ["kecap","bumbu",["Kecap manis","Sweet soy sauce"]],["terasi","bumbu",["Terasi","Shrimp paste"]],
+  ["kemiri","bumbu",["Kemiri","Candlenut"]],["serai","bumbu",["Serai","Lemongrass"]],
+  ["lengkuas","bumbu",["Lengkuas","Galangal"]],["daunsalam","bumbu",["Daun salam","Bay leaves"]],
+  ["jeruknipis","bumbu",["Jeruk nipis","Lime"]],["gulamerah","bumbu",["Gula merah","Palm sugar"]],
+  ["tepung","bumbu",["Tepung terigu","Flour"]],["margarin","bumbu",["Margarin","Margarine"]],
+  ["jahe","bumbu",["Jahe","Ginger"]],["kunyit","bumbu",["Kunyit","Turmeric"]],
+  ["kacangtanah","bumbu",["Kacang tanah","Peanuts"]],
+  ["beras","pokok",["Beras / nasi","Rice"]],["mie","pokok",["Mie","Noodles"]],
+  ["bihun","pokok",["Bihun","Rice vermicelli"]],["makaroni","pokok",["Makaroni","Macaroni"]],
+  ["roti","pokok",["Roti tawar","Bread"]]
+];
+var ING = {};
+INGREDIENTS.forEach(function(x){ ING[x[0]] = {id:x[0], cat:x[1], name:x[2]}; });
+var CUSTOM_ING = {}; /* bahan tambahan pengguna: id "custom:..." -> nama tampilan */
+function ingName(id){
+  if (ING[id]) return ING[id].name[L()];
+  if (CUSTOM_ING[id]) return CUSTOM_ING[id];
+  if (id.indexOf("custom:") === 0) return id.slice(7).replace(/-/g, " ");
+  return id;
+}
+</script>
+<script>
+"use strict";
+/* Database resep lokal. ing: [idBahan, jumlah(untuk 2 porsi), satuanID, satuanEN, bahanUtama?1:0] */
+var RECIPES = [
+{id:"nasgor",time:15,spice:1,tags:["cepat","hemat"],main:"telur",grad:["#ff9a3d","#ff5fa2"],
+ name:["Nasi Goreng Telur","Egg Fried Rice"],
+ desc:["Penyelamat nasi sisa semalam, gurih manis dan selalu habis.","The leftover-rice hero — savoury, a little sweet, always finished."],
+ ing:[["beras",2,"piring","plates",1],["telur",2,"butir","pcs",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",2,"siung","cloves",1],["kecap",2,"sdm","tbsp",1],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0],["wortel",1,"buah kecil","small",0]],
+ steps:[["Iris bawang merah, bawang putih, dan cabai. Kocok telur dengan sedikit garam.","Slice shallots, garlic, and chili. Beat eggs with a pinch of salt."],
+ ["Panaskan minyak, buat telur orak-arik, sisihkan di pinggir wajan.","Heat oil, scramble the eggs, push them to the side of the wok."],
+ ["Tumis bumbu iris sampai harum, masukkan nasi, aduk rata dengan api besar.","Fry the sliced aromatics until fragrant, add rice, toss over high heat."],
+ ["Beri kecap, garam, dan merica. Aduk sampai nasi agak kering, taburi daun bawang, sajikan.","Add sweet soy sauce, salt, and pepper. Toss until slightly dry, scatter spring onion, serve."]],
+ tip:["Nasi dingin dari kulkas hasilnya lebih pera dan tidak lembek.","Cold rice from the fridge fries up fluffier and less soggy."]},
+{id:"tempeorek",time:15,spice:1,tags:["hemat","cepat"],main:"tempe",grad:["#00c896","#00b7eb"],
+ name:["Tempe Orek Kecap","Sweet Soy Tempeh"],
+ desc:["Manis gurih, awet, dan cocok jadi lauk atau bekal.","Sweet and savoury, keeps well, great as a side or lunchbox dish."],
+ ing:[["tempe",1,"papan","block",1],["kecap",3,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",1],["cabai",4,"buah","pcs",0],["gulamerah",1,"sdm","tbsp",0]],
+ steps:[["Potong tempe kecil-kecil, goreng sampai kering keemasan, tiriskan.","Cut tempeh into small pieces, fry until golden and crisp, drain."],
+ ["Tumis bawang dan cabai iris sampai harum.","Fry sliced shallots, garlic, and chili until fragrant."],
+ ["Masukkan kecap dan gula merah, masak sampai agak mengental.","Add sweet soy sauce and palm sugar, cook until slightly thick."],
+ ["Masukkan tempe, aduk cepat sampai terbalut rata, angkat.","Add tempeh, toss quickly until coated, remove from heat."]],
+ tip:["Goreng tempe sampai benar-benar kering supaya tetap renyah setelah kena kecap.","Fry the tempeh really crisp so it stays crunchy after the sauce."]},
+{id:"beningbayam",time:15,spice:0,tags:["sehat","cepat"],main:"bayam",grad:["#00c896","#7ee787"],
+ name:["Sayur Bening Bayam Jagung","Spinach & Corn Clear Soup"],
+ desc:["Segar, ringan, dan jadi dalam 15 menit.","Fresh, light, and ready in 15 minutes."],
+ ing:[["bayam",1,"ikat","bunch",1],["jagung",1,"buah","pc",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",1,"siung","clove",0],["tomat",1,"buah","pc",0]],
+ steps:[["Didihkan air, masukkan jagung potong dan bawang iris.","Boil water, add corn pieces and sliced shallots."],
+ ["Masak jagung sampai empuk, beri garam dan sedikit gula.","Cook corn until tender, season with salt and a little sugar."],
+ ["Masukkan bayam dan tomat, masak 1–2 menit saja sampai layu.","Add spinach and tomato, cook just 1–2 minutes until wilted."],
+ ["Koreksi rasa, sajikan hangat.","Adjust seasoning and serve warm."]],
+ tip:["Bayam jangan dimasak lama supaya warnanya tetap hijau segar.","Don't overcook spinach so it stays bright green."]},
+{id:"kangkung",time:10,spice:2,tags:["cepat","hemat"],main:"kangkung",grad:["#00b894","#00b7eb"],
+ name:["Tumis Kangkung Bawang Putih","Garlic Water Spinach"],
+ desc:["Api besar, 5 menit di wajan, langsung ludes.","High heat, 5 minutes in the wok, gone in seconds."],
+ ing:[["kangkung",1,"ikat besar","large bunch",1],["bawangputih",3,"siung","cloves",1],["cabai",3,"buah","pcs",0],["terasi",1,"sdt","tsp",0],["tomat",1,"buah","pc",0]],
+ steps:[["Siangi kangkung, cuci bersih, tiriskan sampai agak kering.","Pick the water spinach, wash well, drain until fairly dry."],
+ ["Panaskan minyak sampai benar-benar panas, tumis bawang putih dan cabai.","Heat oil until very hot, fry garlic and chili."],
+ ["Masukkan kangkung dan terasi, aduk cepat dengan api besar.","Add water spinach and shrimp paste, toss fast over high heat."],
+ ["Beri garam, masak 2 menit sampai layu tapi tetap hijau, sajikan.","Season with salt, cook 2 minutes until wilted but still green, serve."]],
+ tip:["Kangkung harus kering dan wajan panas supaya tidak berair.","Dry leaves and a hot wok keep it from going watery."]},
+{id:"ayamkecap",time:30,spice:1,tags:["keluarga"],main:"ayam",grad:["#7c5cff","#ff5fa2"],
+ name:["Ayam Kecap Rumahan","Homestyle Soy Chicken"],
+ desc:["Kuah kecap kental yang bikin nasi nambah terus.","A glossy soy sauce that keeps the rice coming."],
+ ing:[["ayam",500,"gram","g",1],["kecap",4,"sdm","tbsp",1],["bawangbombay",1,"buah","pc",1],["bawangputih",3,"siung","cloves",1],["bawangmerah",4,"siung","cloves",0],["cabai",3,"buah","pcs",0],["tomat",1,"buah","pc",0]],
+ steps:[["Goreng ayam setengah matang, tiriskan.","Fry chicken until half-cooked, drain."],
+ ["Tumis bawang bombay, bawang putih, dan cabai sampai harum.","Fry onion, garlic, and chili until fragrant."],
+ ["Masukkan ayam, kecap, garam, merica, dan sedikit air. Masak sampai kuah mengental.","Add chicken, sweet soy sauce, salt, pepper, and a splash of water. Simmer until the sauce thickens."],
+ ["Masukkan tomat, masak sebentar, sajikan.","Add tomato, cook briefly, serve."]],
+ tip:["Sedikit air asam atau jeruk nipis membuat kuahnya tidak terlalu manis.","A squeeze of lime keeps the sauce from being too sweet."]},
+{id:"telurdadar",time:10,spice:0,tags:["cepat","hemat","sehat"],main:"telur",grad:["#ffb020","#ff7a59"],
+ name:["Telur Dadar Sayur","Vegetable Omelette"],
+ desc:["Sarapan atau lauk kilat yang tetap bergizi.","A quick breakfast or side that still packs nutrition."],
+ ing:[["telur",3,"butir","pcs",1],["wortel",1,"buah","pc",1],["daunbawang",2,"batang","stalks",1],["kol",100,"gram","g",0],["bawangmerah",2,"siung","cloves",0]],
+ steps:[["Parut wortel, iris kol dan daun bawang tipis-tipis.","Grate carrot, shred cabbage and spring onion finely."],
+ ["Kocok telur dengan garam dan merica, campur semua sayur.","Beat eggs with salt and pepper, mix in all the vegetables."],
+ ["Tuang ke wajan anti lengket berminyak tipis, masak api kecil sampai set.","Pour into a lightly oiled non-stick pan, cook on low until set."],
+ ["Balik sekali, masak sampai matang, potong dan sajikan.","Flip once, cook through, slice and serve."]],
+ tip:["Api kecil membuat telur dadar tebal dan lembut, tidak gosong.","Low heat keeps the omelette thick and soft, not burnt."]},
+{id:"sopayam",time:35,spice:0,tags:["sehat","keluarga"],main:"ayam",grad:["#00b7eb","#7c5cff"],
+ name:["Sop Ayam Wortel Kentang","Chicken Soup with Carrot & Potato"],
+ desc:["Kuah bening hangat untuk hari yang melelahkan.","A warm clear broth for a long day."],
+ ing:[["ayam",400,"gram","g",1],["wortel",2,"buah","pcs",1],["kentang",2,"buah","pcs",1],["bawangputih",3,"siung","cloves",1],["daunbawang",1,"batang","stalk",0],["kol",100,"gram","g",0],["tomat",1,"buah","pc",0]],
+ steps:[["Rebus ayam, buang buihnya supaya kuah bening.","Boil chicken, skim the foam for a clear broth."],
+ ["Masukkan bawang putih geprek, kentang, dan wortel.","Add crushed garlic, potato, and carrot."],
+ ["Masak sampai sayur empuk, beri garam dan merica.","Cook until vegetables are tender, season with salt and pepper."],
+ ["Masukkan kol, tomat, dan daun bawang, masak sebentar, sajikan.","Add cabbage, tomato, and spring onion, cook briefly, serve."]],
+ tip:["Tambahkan seledri dan bawang goreng kalau ada, aromanya naik kelas.","Add celery and fried shallots if you have them for extra aroma."]},
+{id:"capcay",time:20,spice:0,tags:["sehat","keluarga"],main:"wortel",grad:["#ff7a59","#ffb020"],
+ name:["Capcay Sayur Bakso","Mixed Vegetable Capcay"],
+ desc:["Semua sayur sisa kulkas jadi satu wajan warna-warni.","All the leftover fridge vegetables in one colourful wok."],
+ ing:[["wortel",2,"buah","pcs",1],["brokoli",1,"kuntum","head",1],["kol",150,"gram","g",1],["bawangputih",3,"siung","cloves",1],["bakso",6,"butir","pcs",0],["jamur",100,"gram","g",0],["bawangbombay",0.5,"buah","pc",0],["kecap",1,"sdm","tbsp",0]],
+ steps:[["Potong semua sayur, iris bakso. Tumis bawang putih dan bombay.","Chop vegetables, slice meatballs. Fry garlic and onion."],
+ ["Masukkan wortel dan bakso, beri sedikit air, masak 3 menit.","Add carrot and meatballs with a splash of water, cook 3 minutes."],
+ ["Masukkan brokoli, kol, dan jamur. Bumbui garam, merica, kecap.","Add broccoli, cabbage, and mushrooms. Season with salt, pepper, soy sauce."],
+ ["Kentalkan dengan sedikit larutan maizena bila suka, sajikan.","Thicken with a little cornstarch slurry if you like, serve."]],
+ tip:["Sayur yang keras masuk duluan supaya semua matang bersamaan.","Hard vegetables go in first so everything finishes together."]},
+{id:"miegoreng",time:15,spice:1,tags:["cepat","hemat"],main:"mie",grad:["#ff5fa2","#ffb020"],
+ name:["Mie Goreng Sayur Telur","Egg & Vegetable Fried Noodles"],
+ desc:["Andalan anak kos yang naik kelas pakai sayur.","The student staple, upgraded with vegetables."],
+ ing:[["mie",2,"bungkus/keping","packs",1],["telur",2,"butir","pcs",1],["sawi",1,"ikat","bunch",1],["wortel",1,"buah","pc",0],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["kecap",3,"sdm","tbsp",1],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Rebus mie setengah matang, tiriskan, beri sedikit minyak.","Boil noodles until half-cooked, drain, toss with a little oil."],
+ ["Orak-arik telur, tumis bawang dan cabai sampai harum.","Scramble eggs, fry shallots, garlic, and chili until fragrant."],
+ ["Masukkan wortel dan sawi, masak sampai layu.","Add carrot and mustard greens, cook until wilted."],
+ ["Masukkan mie dan kecap, aduk dengan api besar sampai rata, sajikan.","Add noodles and sweet soy sauce, toss over high heat, serve."]],
+ tip:["Mie jangan direbus terlalu matang, nanti lembek saat ditumis.","Don't overboil the noodles or they'll go mushy in the wok."]},
+{id:"bacem",time:35,spice:0,tags:["hemat","keluarga"],main:"tahu",grad:["#b5651d","#ff9a3d"],
+ name:["Tahu Tempe Bacem","Sweet Braised Tofu & Tempeh"],
+ desc:["Manis gurih khas Jawa, enak digoreng atau langsung dimakan.","Javanese sweet-savoury classic, fried or as-is."],
+ ing:[["tahu",4,"buah","pcs",1],["tempe",1,"papan","block",1],["gulamerah",2,"sdm","tbsp",1],["kecap",3,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["daunsalam",2,"lembar","leaves",0],["lengkuas",1,"ruas","thumb",0]],
+ steps:[["Haluskan bawang, campur dengan air, gula merah, kecap, daun salam, dan lengkuas.","Blend shallots and garlic, mix with water, palm sugar, soy sauce, bay leaves, and galangal."],
+ ["Masukkan tahu dan tempe, ungkep api kecil sampai air menyusut.","Add tofu and tempeh, braise on low until the liquid reduces."],
+ ["Diamkan sebentar supaya bumbu meresap.","Rest briefly so the seasoning soaks in."],
+ ["Goreng sebentar sampai permukaan kecokelatan, atau sajikan langsung.","Fry briefly until browned, or serve as-is."]],
+ tip:["Ungkep lebih lama dengan api kecil membuat bacem makin legit.","A longer, gentle braise makes it richer."]},
+{id:"sambalterong",time:20,spice:2,tags:["hemat"],main:"terong",grad:["#7c5cff","#00b7eb"],
+ name:["Sambal Terong","Chili Eggplant"],
+ desc:["Terong lembut dibalut sambal tomat yang nendang.","Silky eggplant coated in a punchy tomato sambal."],
+ ing:[["terong",2,"buah","pcs",1],["cabai",6,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["terasi",1,"sdt","tsp",0]],
+ steps:[["Potong terong, goreng sampai layu, tiriskan.","Cut eggplant, fry until soft, drain."],
+ ["Haluskan cabai, bawang, dan terasi. Tumis sampai matang dan berminyak.","Blend chili, shallots, garlic, and shrimp paste. Fry until cooked and glossy."],
+ ["Masukkan tomat cincang, masak sampai jadi sambal kental, beri garam dan gula.","Add chopped tomato, cook into a thick sambal, season with salt and sugar."],
+ ["Masukkan terong, aduk rata, sajikan dengan nasi hangat.","Fold in eggplant, serve with warm rice."]],
+ tip:["Sambal harus benar-benar matang supaya tidak langu.","Cook the sambal fully so it doesn't taste raw."]},
+{id:"lodeh",time:30,spice:1,tags:["keluarga","hemat"],main:"labusiam",grad:["#00c896","#ffb020"],
+ name:["Sayur Lodeh Labu Siam","Chayote Coconut Vegetable Soup"],
+ desc:["Kuah santan gurih, lauknya cukup tempe goreng.","A savoury coconut broth — fried tempeh is all it needs."],
+ ing:[["labusiam",1,"buah","pc",1],["tempe",0.5,"papan","block",1],["santan",200,"ml","ml",1],["kacangpanjang",5,"lonjor","stalks",0],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["daunsalam",2,"lembar","leaves",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Iris labu siam dan kacang panjang, potong tempe dadu.","Slice chayote and long beans, cube the tempeh."],
+ ["Tumis bumbu halus bawang, kemiri, cabai, dan daun salam.","Fry blended shallots, garlic, candlenut, chili, and bay leaves."],
+ ["Tuang air, masukkan labu, kacang panjang, dan tempe. Masak sampai empuk.","Add water, chayote, long beans, and tempeh. Cook until tender."],
+ ["Tuang santan, beri garam dan gula, aduk terus sampai mendidih pelan, sajikan.","Pour in coconut milk, season, stir until it gently boils, serve."]],
+ tip:["Setelah santan masuk, aduk terus supaya tidak pecah.","Keep stirring after adding coconut milk so it doesn't split."]},
+{id:"perkedel",time:30,spice:0,tags:["keluarga"],main:"kentang",grad:["#ffb020","#ff7a59"],
+ name:["Perkedel Kentang","Potato Fritters"],
+ desc:["Lembut di dalam, gurih bawang, teman setia soto dan sop.","Soft inside, oniony, the loyal partner of soups."],
+ ing:[["kentang",4,"buah","pcs",1],["telur",1,"butir","pc",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["daunbawang",1,"batang","stalk",0],["tepung",1,"sdm","tbsp",0]],
+ steps:[["Goreng kentang sampai empuk, haluskan selagi panas.","Fry potatoes until soft, mash while hot."],
+ ["Campur bawang goreng, daun bawang, garam, merica, dan tepung.","Mix in fried shallots, spring onion, salt, pepper, and flour."],
+ ["Bentuk bulat pipih, celupkan ke kocokan telur.","Shape into flat rounds, dip in beaten egg."],
+ ["Goreng api sedang sampai keemasan, tiriskan.","Fry over medium heat until golden, drain."]],
+ tip:["Kentang digoreng, bukan direbus, supaya perkedel tidak lembek.","Fry, don't boil, the potatoes so fritters hold together."]},
+{id:"ayambawang",time:25,spice:0,tags:["keluarga","cepat"],main:"ayam",grad:["#ff9a3d","#7c5cff"],
+ name:["Ayam Goreng Bawang Putih","Garlic Fried Chicken"],
+ desc:["Wangi bawang putihnya sampai ke tetangga.","The garlic aroma reaches the neighbours."],
+ ing:[["ayam",500,"gram","g",1],["bawangputih",6,"siung","cloves",1],["tepung",2,"sdm","tbsp",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Lumuri ayam dengan jeruk nipis, garam, dan bawang putih halus. Diamkan 15 menit.","Rub chicken with lime, salt, and minced garlic. Rest 15 minutes."],
+ ["Baluri tipis dengan tepung.","Coat lightly with flour."],
+ ["Goreng api sedang sampai matang dan keemasan.","Fry over medium heat until cooked and golden."],
+ ["Tiriskan, sajikan dengan sambal dan lalapan bila ada.","Drain and serve with sambal and fresh vegetables if you have them."]],
+ tip:["Bawang putih utuh yang ikut digoreng jadi taburan gurih.","Whole garlic cloves fried alongside make a tasty topping."]},
+{id:"ikansambal",time:25,spice:2,tags:["keluarga"],main:"ikan",grad:["#00b7eb","#00c896"],
+ name:["Ikan Goreng Sambal Tomat","Fried Fish with Tomato Sambal"],
+ desc:["Ikan garing, sambal segar, nasi auto nambah.","Crisp fish, fresh sambal, automatic extra rice."],
+ ing:[["ikan",2,"ekor","whole",1],["tomat",2,"buah","pcs",1],["cabai",5,"buah","pcs",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Lumuri ikan dengan jeruk nipis dan garam, diamkan 10 menit.","Rub fish with lime and salt, rest 10 minutes."],
+ ["Goreng ikan sampai garing, tiriskan.","Fry fish until crisp, drain."],
+ ["Tumis bumbu sambal halus dengan tomat sampai matang, beri garam dan gula.","Fry blended sambal with tomato until cooked, season with salt and sugar."],
+ ["Siram sambal di atas ikan atau sajikan terpisah.","Pour sambal over the fish or serve on the side."]],
+ tip:["Minyak harus panas sebelum ikan masuk supaya tidak lengket.","Oil must be hot before the fish goes in so it doesn't stick."]},
+{id:"udangmentega",time:15,spice:1,tags:["cepat","keluarga"],main:"udang",grad:["#ff5fa2","#7c5cff"],
+ name:["Udang Saus Mentega","Butter Sauce Shrimp"],
+ desc:["Menu restoran versi dapur rumah, 15 menit jadi.","Restaurant-style, home-kitchen version, ready in 15 minutes."],
+ ing:[["udang",300,"gram","g",1],["margarin",2,"sdm","tbsp",1],["bawangbombay",1,"buah","pc",1],["bawangputih",3,"siung","cloves",1],["kecap",2,"sdm","tbsp",1],["cabai",2,"buah","pcs",0]],
+ steps:[["Bersihkan udang, buang kotorannya, beri sedikit garam.","Clean shrimp, devein, season lightly with salt."],
+ ["Lelehkan margarin, tumis bawang bombay dan bawang putih.","Melt margarine, fry onion and garlic."],
+ ["Masukkan udang, masak sampai berubah warna kemerahan.","Add shrimp, cook until they turn pink."],
+ ["Beri kecap, garam, dan merica. Aduk cepat, angkat sebelum udang alot.","Add soy sauce, salt, and pepper. Toss quickly and remove before shrimp toughen."]],
+ tip:["Udang cukup 2–3 menit; kelamaan jadi keras.","Shrimp need only 2–3 minutes; longer makes them rubbery."]},
+{id:"buncistelur",time:15,spice:1,tags:["cepat","sehat"],main:"buncis",grad:["#00c896","#7ee787"],
+ name:["Tumis Buncis Wortel Telur","Green Bean, Carrot & Egg Stir-fry"],
+ desc:["Renyah, warna-warni, dan ramah di kantong.","Crunchy, colourful, and wallet-friendly."],
+ ing:[["buncis",200,"gram","g",1],["wortel",1,"buah","pc",1],["telur",2,"butir","pcs",1],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Iris buncis dan wortel serong tipis.","Slice green beans and carrot thinly on the diagonal."],
+ ["Orak-arik telur, sisihkan.","Scramble eggs, set aside."],
+ ["Tumis bawang dan cabai, masukkan wortel lalu buncis dengan sedikit air.","Fry shallots, garlic, and chili, add carrot then beans with a splash of water."],
+ ["Masukkan telur, beri garam dan merica, aduk, sajikan.","Fold in eggs, season with salt and pepper, serve."]],
+ tip:["Buncis jangan terlalu lama dimasak supaya tetap renyah.","Don't overcook the beans; keep the crunch."]},
+{id:"bakwan",time:20,spice:0,tags:["snack","hemat"],main:"kol",grad:["#ffb020","#00c896"],
+ name:["Bakwan Sayur Renyah","Crispy Vegetable Fritters"],
+ desc:["Gorengan wajib saat hujan, cocol sambal kacang atau cabai rawit.","The rainy-day fritter, with peanut sauce or raw chili."],
+ ing:[["kol",200,"gram","g",1],["wortel",1,"buah","pc",1],["tauge",100,"gram","g",0],["tepung",8,"sdm","tbsp",1],["daunbawang",2,"batang","stalks",0],["bawangputih",2,"siung","cloves",0]],
+ steps:[["Iris kol dan wortel tipis, campur dengan tauge dan daun bawang.","Shred cabbage and carrot, mix with bean sprouts and spring onion."],
+ ["Campur tepung, bawang putih halus, garam, merica, dan air secukupnya jadi adonan kental.","Mix flour, minced garlic, salt, pepper, and just enough water into a thick batter."],
+ ["Aduk sayur ke adonan.","Fold vegetables into the batter."],
+ ["Goreng sesendok demi sesendok di minyak panas sampai renyah keemasan.","Fry spoonfuls in hot oil until crisp and golden."]],
+ tip:["Air sedikit saja — adonan kental membuat bakwan renyah, bukan lembek.","Use little water; a thick batter makes crisp fritters."]},
+{id:"mendoan",time:15,spice:0,tags:["snack","hemat","cepat"],main:"tempe",grad:["#ff9a3d","#00b7eb"],
+ name:["Tempe Mendoan","Banyumas Tempeh Fritters"],
+ desc:["Setengah matang, lembut, wangi daun bawang.","Half-fried, soft, fragrant with spring onion."],
+ ing:[["tempe",1,"papan","block",1],["tepung",6,"sdm","tbsp",1],["daunbawang",2,"batang","stalks",1],["bawangputih",2,"siung","cloves",0]],
+ steps:[["Iris tempe tipis lebar.","Slice tempeh thin and wide."],
+ ["Buat adonan tepung, bawang putih halus, garam, air, dan irisan daun bawang.","Make a batter of flour, minced garlic, salt, water, and sliced spring onion."],
+ ["Celupkan tempe ke adonan sampai terbalut.","Dip tempeh until coated."],
+ ["Goreng sebentar saja sampai tepung set tapi tempe masih lembut, sajikan dengan sambal kecap.","Fry briefly until batter sets but tempeh stays soft, serve with chili soy dip."]],
+ tip:["Mendoan memang setengah matang — jangan digoreng sampai kering.","Mendoan is meant to be half-fried; don't crisp it fully."]},
+{id:"telurbalado",time:20,spice:2,tags:["hemat","keluarga"],main:"telur",grad:["#ff4d6d","#ffb020"],
+ name:["Telur Balado","Balado Eggs"],
+ desc:["Pedas manisnya nempel di telur, boros nasi.","Sweet heat clinging to eggs — rice disappears fast."],
+ ing:[["telur",4,"butir","pcs",1],["cabai",8,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["gulamerah",1,"sdm","tbsp",0]],
+ steps:[["Rebus telur, kupas, goreng sebentar sampai kulitnya berkulit tipis.","Boil eggs, peel, fry briefly until the surface blisters lightly."],
+ ["Haluskan kasar cabai, bawang, dan tomat.","Roughly blend chili, shallots, garlic, and tomato."],
+ ["Tumis bumbu sampai matang dan berminyak, beri garam dan gula merah.","Fry the paste until cooked and glossy, season with salt and palm sugar."],
+ ["Masukkan telur, aduk sampai terbalut sambal, sajikan.","Add eggs, toss until coated in sambal, serve."]],
+ tip:["Bumbu balado dihaluskan kasar supaya teksturnya terasa.","Keep the balado paste coarse for texture."]},
+{id:"semurdaging",time:45,spice:1,tags:["keluarga"],main:"daging",grad:["#7c5cff","#b5651d"],
+ name:["Semur Daging Kentang","Beef & Potato Stew"],
+ desc:["Daging empuk, kuah kecap pekat, menu akhir pekan.","Tender beef in a deep soy broth — a weekend menu."],
+ ing:[["daging",400,"gram","g",1],["kentang",2,"buah","pcs",1],["kecap",5,"sdm","tbsp",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["tomat",1,"buah","pc",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Potong daging melawan serat, tumis bumbu halus sampai harum.","Cut beef against the grain, fry blended spices until fragrant."],
+ ["Masukkan daging, aduk sampai berubah warna.","Add beef, stir until it changes colour."],
+ ["Tuang air dan kecap, masak api kecil sampai daging mulai empuk.","Add water and soy sauce, simmer until beef starts to tenderise."],
+ ["Masukkan kentang dan tomat, masak sampai kuah mengental, sajikan.","Add potato and tomato, cook until sauce thickens, serve."]],
+ tip:["Masak api kecil dan sabar — daging empuk tidak bisa diburu-buru.","Low and slow; tender beef can't be rushed."]},
+{id:"taugertahu",time:10,spice:1,tags:["cepat","hemat","sehat"],main:"tauge",grad:["#00b7eb","#7ee787"],
+ name:["Tumis Tauge Tahu","Bean Sprout & Tofu Stir-fry"],
+ desc:["10 menit, segar, dan hampir tanpa minyak berlebih.","10 minutes, fresh, and light on oil."],
+ ing:[["tauge",200,"gram","g",1],["tahu",2,"buah","pcs",1],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Potong tahu dadu, goreng setengah kering.","Cube tofu, fry until half-crisp."],
+ ["Tumis bawang dan cabai sampai harum.","Fry shallots, garlic, and chili until fragrant."],
+ ["Masukkan tahu dan tauge, aduk cepat api besar.","Add tofu and bean sprouts, toss fast over high heat."],
+ ["Beri garam, taburi daun bawang, langsung sajikan.","Season with salt, scatter spring onion, serve immediately."]],
+ tip:["Tauge masuk terakhir dan sebentar saja supaya tetap segar renyah.","Bean sprouts go in last, briefly, to stay crisp."]},
+{id:"bihungoreng",time:15,spice:1,tags:["cepat","hemat"],main:"bihun",grad:["#00b7eb","#ff5fa2"],
+ name:["Bihun Goreng Sayur","Vegetable Fried Vermicelli"],
+ desc:["Ringan tapi mengenyangkan, bumbu sederhana.","Light yet filling, with simple seasoning."],
+ ing:[["bihun",2,"keping","cakes",1],["telur",2,"butir","pcs",1],["wortel",1,"buah","pc",0],["kol",100,"gram","g",0],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["kecap",2,"sdm","tbsp",1],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Rendam bihun air hangat sampai lemas, tiriskan, beri kecap dan sedikit minyak, aduk.","Soak vermicelli in warm water until pliable, drain, toss with soy sauce and a little oil."],
+ ["Orak-arik telur, tumis bawang sampai harum.","Scramble eggs, fry shallots and garlic until fragrant."],
+ ["Masukkan wortel dan kol, masak sampai layu.","Add carrot and cabbage, cook until wilted."],
+ ["Masukkan bihun, aduk rata api besar, sajikan.","Add vermicelli, toss over high heat, serve."]],
+ tip:["Bihun dibumbui kecap sebelum ditumis supaya warna rata dan tidak putus.","Season vermicelli with soy sauce before frying for even colour."]},
+{id:"jamurbrokoli",time:15,spice:1,tags:["sehat","cepat"],main:"jamur",grad:["#00c896","#7c5cff"],
+ name:["Tumis Jamur Brokoli","Mushroom & Broccoli Stir-fry"],
+ desc:["Gurih alami jamur, brokoli tetap hijau segar.","Natural mushroom savouriness, broccoli stays bright."],
+ ing:[["jamur",200,"gram","g",1],["brokoli",1,"kuntum","head",1],["bawangputih",3,"siung","cloves",1],["bawangbombay",0.5,"buah","pc",0],["kecap",1,"sdm","tbsp",0],["cabai",2,"buah","pcs",0]],
+ steps:[["Potong brokoli per kuntum, suwir jamur.","Cut broccoli into florets, tear mushrooms."],
+ ["Tumis bawang putih dan bombay sampai harum.","Fry garlic and onion until fragrant."],
+ ["Masukkan jamur, masak sampai airnya keluar dan menyusut.","Add mushrooms, cook until their liquid releases and reduces."],
+ ["Masukkan brokoli dan sedikit air, bumbui, masak 2 menit, sajikan.","Add broccoli and a splash of water, season, cook 2 minutes, serve."]],
+ tip:["Jamur dimasak sampai kering dulu supaya gurihnya keluar.","Cook mushrooms until dry first to bring out their flavour."]},
+{id:"sambalkentang",time:25,spice:2,tags:["hemat","keluarga"],main:"kentang",grad:["#ff4d6d","#7c5cff"],
+ name:["Sambal Goreng Kentang","Chili Fried Potatoes"],
+ desc:["Lauk nasi kuning, nasi uduk, atau nasi biasa — semua cocok.","Perfect with yellow rice, coconut rice, or plain rice."],
+ ing:[["kentang",4,"buah","pcs",1],["cabai",6,"buah","pcs",1],["tomat",1,"buah","pc",0],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["gulamerah",1,"sdm","tbsp",0]],
+ steps:[["Potong kentang dadu, goreng sampai matang keemasan.","Cube potatoes, fry until golden and cooked."],
+ ["Tumis bumbu sambal halus sampai matang berminyak.","Fry blended sambal until cooked and glossy."],
+ ["Beri garam dan gula merah, masak sampai sambal kental.","Season with salt and palm sugar, cook until thick."],
+ ["Masukkan kentang, aduk rata, sajikan.","Fold in potatoes, serve."]],
+ tip:["Kentang digoreng kering supaya tidak hancur saat diaduk sambal.","Fry potatoes crisp so they don't break in the sambal."]},
+{id:"opor",time:40,spice:0,tags:["keluarga"],main:"ayam",grad:["#ffb020","#00c896"],
+ name:["Opor Ayam","Chicken in Coconut Gravy"],
+ desc:["Kuah santan lembut wangi serai dan daun salam.","A gentle coconut gravy scented with lemongrass and bay."],
+ ing:[["ayam",500,"gram","g",1],["santan",400,"ml","ml",1],["serai",2,"batang","stalks",1],["daunsalam",2,"lembar","leaves",0],["lengkuas",1,"ruas","thumb",0],["kemiri",3,"butir","pcs",0],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0]],
+ steps:[["Tumis bumbu halus bawang dan kemiri dengan serai, daun salam, lengkuas.","Fry blended shallots, garlic, and candlenut with lemongrass, bay leaves, and galangal."],
+ ["Masukkan ayam, aduk sampai berubah warna.","Add chicken, stir until it changes colour."],
+ ["Tuang santan encer/air dulu, masak sampai ayam empuk.","Add thin coconut milk or water first, cook until chicken is tender."],
+ ["Tuang santan kental, beri garam dan gula, aduk sampai mendidih pelan, sajikan.","Add thick coconut milk, season, stir to a gentle boil, serve."]],
+ tip:["Santan kental masuk terakhir supaya kuah gurih dan tidak pecah.","Thick coconut milk goes in last for a rich, unbroken gravy."]},
+{id:"sosisasam",time:15,spice:1,tags:["cepat","keluarga"],main:"sosis",grad:["#ff7a59","#ff5fa2"],
+ name:["Sosis Asam Manis","Sweet & Sour Sausage"],
+ desc:["Favorit anak-anak, saus tomatnya bikin sendiri.","A kids' favourite with homemade tomato sauce."],
+ ing:[["sosis",6,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangbombay",1,"buah","pc",1],["bawangputih",2,"siung","cloves",0],["cabai",2,"buah","pcs",0],["wortel",1,"buah","pc",0],["gulamerah",1,"sdm","tbsp",0]],
+ steps:[["Potong sosis, goreng sebentar sampai mekar.","Cut sausages, fry briefly until they bloom."],
+ ["Tumis bawang bombay dan bawang putih.","Fry onion and garlic."],
+ ["Masukkan tomat cincang dan wortel, masak sampai tomat hancur jadi saus.","Add chopped tomato and carrot, cook until tomato breaks into a sauce."],
+ ["Beri gula, garam, dan sedikit cuka/jeruk nipis. Masukkan sosis, aduk, sajikan.","Season with sugar, salt, and a dash of vinegar or lime. Add sausages, toss, serve."]],
+ tip:["Tomat yang matang membuat saus asam manis alami tanpa saus botolan.","Ripe tomatoes make a natural sweet-sour sauce."]},
+{id:"makaroni",time:15,spice:1,tags:["cepat","hemat"],main:"makaroni",grad:["#7c5cff","#00b7eb"],
+ name:["Makaroni Telur Sayur","Macaroni with Egg & Vegetables"],
+ desc:["Pasta versi warteg — gurih, pedas tipis, mengenyangkan.","Canteen-style pasta — savoury, mildly spicy, filling."],
+ ing:[["makaroni",200,"gram","g",1],["telur",2,"butir","pcs",1],["wortel",1,"buah","pc",0],["sosis",3,"buah","pcs",0],["bawangbombay",0.5,"buah","pc",0],["bawangputih",2,"siung","cloves",1],["daunbawang",1,"batang","stalk",0],["cabai",2,"buah","pcs",0]],
+ steps:[["Rebus makaroni sampai empuk, tiriskan.","Boil macaroni until tender, drain."],
+ ["Orak-arik telur, tumis bawang dan cabai.","Scramble eggs, fry onion, garlic, and chili."],
+ ["Masukkan wortel dan sosis, masak sampai matang.","Add carrot and sausage, cook through."],
+ ["Masukkan makaroni, bumbui garam, merica, dan kecap bila suka. Aduk, sajikan.","Add macaroni, season with salt, pepper, and soy sauce if you like. Toss and serve."]],
+ tip:["Simpan sedikit air rebusan makaroni untuk membuat bumbu lebih nempel.","Save a little pasta water so the seasoning clings."]},
+{id:"tahukukus",time:20,spice:1,tags:["sehat","hemat"],main:"tahu",grad:["#00b7eb","#00c896"],
+ name:["Tahu Jamur Kukus","Steamed Tofu & Mushroom"],
+ desc:["Lembut, ringan, tanpa goreng — cocok saat perut minta yang adem.","Soft, light, no frying — for days your stomach wants calm."],
+ ing:[["tahu",3,"buah","pcs",1],["jamur",100,"gram","g",1],["telur",1,"butir","pc",1],["daunbawang",2,"batang","stalks",0],["bawangputih",2,"siung","cloves",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Hancurkan tahu, campur telur, jamur cincang, daun bawang, bawang putih, garam, merica.","Mash tofu, mix with egg, chopped mushrooms, spring onion, garlic, salt, and pepper."],
+ ["Tuang ke wadah tahan panas, ratakan, taburi cabai iris.","Pour into a heatproof dish, level it, scatter sliced chili."],
+ ["Kukus 15 menit sampai set.","Steam 15 minutes until set."],
+ ["Sajikan hangat dengan nasi atau dimakan langsung.","Serve warm with rice or on its own."]],
+ tip:["Peras tahu sebentar supaya hasil kukusan tidak berair.","Press tofu briefly so the steamed result isn't watery."]},
+{id:"rotitelur",time:10,spice:0,tags:["cepat","snack"],main:"roti",grad:["#ffb020","#ff5fa2"],
+ name:["Roti Telur Sayur","Egg & Vegetable Toast"],
+ desc:["Sarapan 10 menit yang terasa seperti di kafe.","A 10-minute breakfast that feels café-made."],
+ ing:[["roti",4,"lembar","slices",1],["telur",2,"butir","pcs",1],["tomat",1,"buah","pc",0],["timun",0.5,"buah","pc",0],["margarin",1,"sdm","tbsp",0],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Kocok telur dengan daun bawang, garam, dan merica. Buat dadar tipis.","Beat eggs with spring onion, salt, and pepper. Make a thin omelette."],
+ ["Oles roti dengan margarin, panggang di wajan sampai keemasan.","Butter the bread, toast in a pan until golden."],
+ ["Susun telur dadar, irisan tomat, dan timun di atas roti.","Layer omelette, tomato, and cucumber on the toast."],
+ ["Tutup dengan roti lain, potong diagonal, sajikan.","Top with another slice, cut diagonally, serve."]],
+ tip:["Tomat dan timun diiris tipis supaya roti tidak basah.","Slice tomato and cucumber thin so the bread stays crisp."]},
+{id:"ubigoreng",time:20,spice:0,tags:["snack","hemat"],main:"ubi",grad:["#ff9a3d","#b5651d"],
+ name:["Ubi Goreng Tepung","Crispy Fried Sweet Potato"],
+ desc:["Manis alami ubi berbalut tepung renyah, teman teh sore.","Natural sweetness in a crisp coating — afternoon tea's friend."],
+ ing:[["ubi",2,"buah","pcs",1],["tepung",5,"sdm","tbsp",1],["gulamerah",1,"sdm, untuk taburan","tbsp, for sprinkling",0]],
+ steps:[["Kupas ubi, iris tipis memanjang.","Peel sweet potatoes, slice into thin sticks."],
+ ["Campur tepung, sedikit garam, dan air jadi adonan encer.","Mix flour, a pinch of salt, and water into a thin batter."],
+ ["Celupkan ubi, goreng di minyak panas sampai renyah keemasan.","Dip sweet potato, fry in hot oil until crisp and golden."],
+ ["Tiriskan, taburi gula merah serut bila suka, sajikan hangat.","Drain, sprinkle shaved palm sugar if you like, serve warm."]],
+ tip:["Irisan tipis dan minyak panas adalah kunci renyahnya.","Thin slices and hot oil are the key to crispness."]},
+{id:"sayurasem",time:25,spice:1,tags:["sehat","hemat","keluarga"],main:"labusiam",grad:["#00c896","#ffb020"],
+ name:["Sayur Asem Labu Jagung","Sour Vegetable Soup"],
+ desc:["Asam segar, kuahnya bikin melek.","Bright and tangy — the broth wakes you up."],
+ ing:[["labusiam",1,"buah","pc",1],["jagung",1,"buah","pc",1],["kacangpanjang",5,"lonjor","stalks",1],["bawangmerah",4,"siung","cloves",1],["cabai",3,"buah","pcs",0],["kemiri",2,"butir","pcs",0],["daunsalam",2,"lembar","leaves",0],["lengkuas",1,"ruas","thumb",0],["gulamerah",1,"sdm","tbsp",0]],
+ steps:[["Didihkan air dengan daun salam dan lengkuas.","Boil water with bay leaves and galangal."],
+  ["Masukkan bumbu halus bawang, cabai, kemiri, lalu jagung dan labu.","Add blended shallots, chili, and candlenut, then corn and chayote."],
+  ["Masak sampai empuk, masukkan kacang panjang, beri asam jawa atau jeruk nipis, garam, dan gula merah.","Cook until tender, add long beans, tamarind or lime, salt, and palm sugar."],
+  ["Koreksi rasa asam-manis-gurihnya, sajikan.","Balance sour, sweet, and savoury, then serve."]],
+ tip:["Asamnya masuk belakangan supaya sayur cepat empuk.","Add the souring agent last so vegetables soften faster."]},
+{id:"beninglabu",time:15,spice:0,tags:["sehat","cepat"],main:"labusiam",grad:["#7ee787","#00b7eb"],
+ name:["Bening Labu Siam Bayam","Chayote & Spinach Clear Soup"],
+ desc:["Adem di perut, cocok untuk anak dan orang tua.","Gentle on the stomach, good for kids and elders."],
+ ing:[["labusiam",1,"buah","pc",1],["bayam",1,"ikat","bunch",1],["bawangmerah",3,"siung","cloves",1],["jagung",1,"buah","pc",0]],
+ steps:[["Didihkan air, masukkan labu iris dan bawang.","Boil water, add sliced chayote and shallots."],
+  ["Masak labu sampai empuk, beri garam dan sedikit gula.","Cook chayote until tender, season with salt and a little sugar."],
+  ["Masukkan bayam, masak 1 menit sampai layu, sajikan.","Add spinach, cook 1 minute until wilted, serve."]],
+ tip:["Kuah bening enak diberi temu kunci bila ada.","Fingerroot makes clear soups extra fragrant if you have it."]},
+{id:"sopbakso",time:25,spice:0,tags:["keluarga","sehat"],main:"bakso",grad:["#00b7eb","#7c5cff"],
+ name:["Sop Bakso Wortel","Meatball & Carrot Soup"],
+ desc:["Kuah kaldu ringan, baksonya kenyal gurih.","A light broth with bouncy, savoury meatballs."],
+ ing:[["bakso",10,"butir","pcs",1],["wortel",2,"buah","pcs",1],["kentang",1,"buah","pc",0],["bawangputih",3,"siung","cloves",1],["daunbawang",1,"batang","stalk",0],["seledri",1,"batang","stalk",0],["kol",100,"gram","g",0]],
+ steps:[["Tumis bawang putih sampai harum, tuang air, didihkan.","Fry garlic until fragrant, add water, bring to a boil."],
+  ["Masukkan wortel dan kentang, masak sampai setengah empuk.","Add carrot and potato, cook until half-tender."],
+  ["Masukkan bakso dan kol, bumbui garam dan merica.","Add meatballs and cabbage, season with salt and pepper."],
+  ["Taburi daun bawang dan seledri, sajikan hangat.","Scatter spring onion and celery, serve warm."]],
+ tip:["Bawang putih digoreng dulu membuat kuah sop lebih gurih.","Frying the garlic first makes the broth richer."]},
+{id:"sopjagungtelur",time:15,spice:0,tags:["sehat","cepat"],main:"jagung",grad:["#ffb020","#00c896"],
+ name:["Sop Jagung Telur","Corn & Egg Drop Soup"],
+ desc:["Manis jagung, lembut telur — favorit anak.","Sweet corn, silky egg — a kids' favourite."],
+ ing:[["jagung",2,"buah","pcs",1],["telur",2,"butir","pcs",1],["wortel",1,"buah","pc",0],["bawangputih",2,"siung","cloves",1],["daunbawang",1,"batang","stalk",0],["tepung",1,"sdm maizena","tbsp cornstarch",0]],
+ steps:[["Serut jagung, rebus dengan wortel dan bawang putih sampai empuk.","Cut corn kernels, boil with carrot and garlic until tender."],
+  ["Bumbui garam, merica, dan sedikit gula. Kentalkan dengan larutan maizena.","Season with salt, pepper, and a little sugar. Thicken with cornstarch slurry."],
+  ["Tuang kocokan telur sambil diaduk perlahan membentuk serabut.","Pour in beaten egg while stirring gently to form ribbons."],
+  ["Taburi daun bawang, sajikan.","Scatter spring onion and serve."]],
+ tip:["Telur dituang saat kuah mendidih pelan supaya berserabut cantik.","Pour egg into a gentle boil for pretty ribbons."]},
+{id:"tumissawitahu",time:12,spice:1,tags:["cepat","hemat","sehat"],main:"sawi",grad:["#00c896","#00b7eb"],
+ name:["Tumis Sawi Tahu","Mustard Greens & Tofu Stir-fry"],
+ desc:["Hijau segar bertemu tahu gurih.","Fresh greens meet savoury tofu."],
+ ing:[["sawi",1,"ikat","bunch",1],["tahu",2,"buah","pcs",1],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["cabai",3,"buah","pcs",0],["kecap",1,"sdm","tbsp",0]],
+ steps:[["Goreng tahu setengah kering, sisihkan.","Fry tofu until half-crisp, set aside."],
+  ["Tumis bawang dan cabai sampai harum.","Fry shallots, garlic, and chili until fragrant."],
+  ["Masukkan batang sawi dulu, lalu daunnya, aduk cepat.","Add mustard stems first, then leaves, toss quickly."],
+  ["Masukkan tahu, beri garam dan kecap, sajikan.","Add tofu, season with salt and soy sauce, serve."]],
+ tip:["Sawi dimasak sebentar saja supaya tetap hijau dan renyah.","Cook mustard greens briefly to keep them green and crisp."]},
+{id:"tumiskacangtempe",time:15,spice:1,tags:["hemat","cepat"],main:"kacangpanjang",grad:["#00b894","#ffb020"],
+ name:["Tumis Kacang Panjang Tempe","Long Bean & Tempeh Stir-fry"],
+ desc:["Lauk warteg yang selalu ludes duluan.","The canteen side dish that sells out first."],
+ ing:[["kacangpanjang",8,"lonjor","stalks",1],["tempe",0.5,"papan","block",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["cabai",4,"buah","pcs",0],["kecap",2,"sdm","tbsp",1],["lengkuas",1,"ruas","thumb",0]],
+ steps:[["Potong kacang panjang dan tempe, goreng tempe setengah kering.","Cut long beans and tempeh; fry tempeh until half-crisp."],
+  ["Tumis bawang, cabai, dan lengkuas sampai harum.","Fry shallots, garlic, chili, and galangal until fragrant."],
+  ["Masukkan kacang panjang dengan sedikit air, masak sampai layu.","Add long beans with a splash of water, cook until wilted."],
+  ["Masukkan tempe dan kecap, aduk rata, sajikan.","Add tempeh and soy sauce, toss and serve."]],
+ tip:["Sedikit air membantu kacang panjang matang merata.","A splash of water helps long beans cook evenly."]},
+{id:"tumiskolwortel",time:12,spice:0,tags:["sehat","cepat","hemat"],main:"kol",grad:["#7ee787","#ffb020"],
+ name:["Tumis Kol Wortel","Cabbage & Carrot Stir-fry"],
+ desc:["Manis alami sayur, tanpa pedas.","Naturally sweet vegetables, no heat."],
+ ing:[["kol",200,"gram","g",1],["wortel",1,"buah","pc",1],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["daunbawang",1,"batang","stalk",0],["telur",1,"butir","pc",0]],
+ steps:[["Iris kol dan wortel tipis.","Shred cabbage and carrot thinly."],
+  ["Tumis bawang sampai harum, masukkan wortel.","Fry shallots and garlic until fragrant, add carrot."],
+  ["Masukkan kol, aduk api besar sampai layu tapi renyah.","Add cabbage, toss over high heat until wilted but crisp."],
+  ["Bumbui garam dan merica, sajikan.","Season with salt and pepper, serve."]],
+ tip:["Api besar dan waktu singkat menjaga kol tetap renyah manis.","High heat and short cooking keep cabbage sweet and crisp."]},
+{id:"tumisbrokoli",time:12,spice:0,tags:["sehat","cepat"],main:"brokoli",grad:["#00c896","#7ee787"],
+ name:["Tumis Brokoli Bawang Putih","Garlic Broccoli"],
+ desc:["Sederhana, hijau, dan gurih bawang.","Simple, green, and garlicky."],
+ ing:[["brokoli",1,"kuntum besar","large head",1],["bawangputih",4,"siung","cloves",1],["wortel",1,"buah","pc",0],["margarin",1,"sdm","tbsp",0]],
+ steps:[["Potong brokoli per kuntum, rendam air garam sebentar, tiriskan.","Cut broccoli into florets, soak briefly in salted water, drain."],
+  ["Lelehkan margarin/minyak, tumis bawang putih cincang sampai harum.","Melt margarine or oil, fry minced garlic until fragrant."],
+  ["Masukkan brokoli dan wortel dengan sedikit air, tutup 2 menit.","Add broccoli and carrot with a splash of water, cover 2 minutes."],
+  ["Bumbui garam dan merica, sajikan selagi hijau.","Season with salt and pepper, serve while bright green."]],
+ tip:["Ditutup sebentar membuat brokoli matang tanpa kehilangan warna.","Covering briefly cooks broccoli without dulling its colour."]},
+{id:"tumisjamurtelur",time:12,spice:1,tags:["cepat","sehat"],main:"jamur",grad:["#7c5cff","#00c896"],
+ name:["Tumis Jamur Telur","Mushroom & Egg Stir-fry"],
+ desc:["Gurih jamur, lembut telur.","Savoury mushrooms, soft egg."],
+ ing:[["jamur",200,"gram","g",1],["telur",2,"butir","pcs",1],["bawangputih",2,"siung","cloves",1],["daunbawang",2,"batang","stalks",0],["cabai",2,"buah","pcs",0],["kecap",1,"sdm","tbsp",0]],
+ steps:[["Suwir jamur, tumis bawang putih dan cabai.","Tear mushrooms, fry garlic and chili."],
+  ["Masukkan jamur, masak sampai airnya menyusut.","Add mushrooms, cook until their liquid reduces."],
+  ["Geser jamur, tuang kocokan telur, orak-arik, lalu campur.","Push mushrooms aside, pour in beaten egg, scramble, then mix."],
+  ["Bumbui garam, kecap, taburi daun bawang, sajikan.","Season with salt and soy sauce, scatter spring onion, serve."]],
+ tip:["Jamur jangan diberi garam di awal supaya tidak terlalu berair.","Salt mushrooms late so they don't release too much water."]},
+{id:"terongkecap",time:15,spice:1,tags:["hemat","cepat"],main:"terong",grad:["#7c5cff","#ff5fa2"],
+ name:["Terong Kecap Pedas Manis","Sweet-Spicy Soy Eggplant"],
+ desc:["Terong lembut, kuah kecapnya nempel.","Silky eggplant in a clinging soy glaze."],
+ ing:[["terong",2,"buah","pcs",1],["kecap",3,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["cabai",4,"buah","pcs",0],["tomat",1,"buah","pc",0]],
+ steps:[["Potong terong, goreng sampai layu, tiriskan.","Cut eggplant, fry until soft, drain."],
+  ["Tumis bawang dan cabai, masukkan tomat.","Fry shallots, garlic, and chili, add tomato."],
+  ["Tuang kecap dan sedikit air, masak sampai mengental.","Add soy sauce and a splash of water, cook until thick."],
+  ["Masukkan terong, aduk rata, sajikan.","Fold in eggplant and serve."]],
+ tip:["Terong digoreng sebentar saja supaya tidak menyerap terlalu banyak minyak.","Fry eggplant briefly so it doesn't soak up too much oil."]},
+{id:"boborbayam",time:20,spice:0,tags:["sehat","keluarga"],main:"bayam",grad:["#00c896","#7ee787"],
+ name:["Sayur Bobor Bayam","Spinach in Light Coconut Soup"],
+ desc:["Santan ringan yang adem, khas Jawa.","A gentle Javanese coconut soup."],
+ ing:[["bayam",1,"ikat","bunch",1],["santan",200,"ml encer","ml thin",1],["labusiam",0.5,"buah","pc",0],["bawangmerah",3,"siung","cloves",1],["kemiri",2,"butir","pcs",0],["daunsalam",2,"lembar","leaves",0],["lengkuas",1,"ruas","thumb",0]],
+ steps:[["Didihkan santan encer dengan bumbu halus, daun salam, dan lengkuas sambil diaduk.","Simmer thin coconut milk with blended spices, bay leaves, and galangal, stirring."],
+  ["Masukkan labu siam, masak sampai empuk.","Add chayote, cook until tender."],
+  ["Masukkan bayam, bumbui garam dan sedikit gula, masak 1 menit.","Add spinach, season with salt and a little sugar, cook 1 minute."],
+  ["Sajikan dengan sambal dan tempe goreng.","Serve with sambal and fried tempeh."]],
+ tip:["Aduk santan terus supaya tidak pecah.","Keep stirring coconut milk so it doesn't split."]},
+{id:"lodehterong",time:25,spice:1,tags:["keluarga","hemat"],main:"terong",grad:["#7c5cff","#ffb020"],
+ name:["Sayur Lodeh Terong Kacang","Eggplant & Long Bean Lodeh"],
+ desc:["Kuah santan gurih untuk nasi hangat.","A savoury coconut broth for warm rice."],
+ ing:[["terong",2,"buah","pcs",1],["kacangpanjang",5,"lonjor","stalks",1],["santan",250,"ml","ml",1],["tempe",0.5,"papan","block",0],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["cabai",3,"buah","pcs",0],["daunsalam",2,"lembar","leaves",0]],
+ steps:[["Tumis bumbu halus dan daun salam sampai harum.","Fry blended spices and bay leaves until fragrant."],
+  ["Tuang air, masukkan terong, kacang panjang, dan tempe.","Add water, eggplant, long beans, and tempeh."],
+  ["Masak sampai sayur empuk, tuang santan sambil diaduk.","Cook until vegetables are tender, pour in coconut milk while stirring."],
+  ["Bumbui garam dan gula, didihkan pelan, sajikan.","Season with salt and sugar, bring to a gentle boil, serve."]],
+ tip:["Terong masuk belakangan supaya tidak hancur.","Add eggplant later so it doesn't fall apart."]},
+{id:"gulaitelur",time:25,spice:1,tags:["keluarga","hemat"],main:"telur",grad:["#ffb020","#ff7a59"],
+ name:["Gulai Telur","Egg Curry"],
+ desc:["Kuah kuning gurih, telur rebusnya meresap.","A savoury yellow curry that soaks into the eggs."],
+ ing:[["telur",4,"butir","pcs",1],["santan",300,"ml","ml",1],["kunyit",1,"ruas","thumb",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["cabai",3,"buah","pcs",0],["serai",1,"batang","stalk",0],["daunsalam",2,"lembar","leaves",0]],
+ steps:[["Rebus telur, kupas.","Boil and peel the eggs."],
+  ["Tumis bumbu halus kunyit, bawang, kemiri, cabai dengan serai dan daun salam.","Fry blended turmeric, shallots, garlic, candlenut, and chili with lemongrass and bay leaves."],
+  ["Tuang santan sambil diaduk, masukkan telur.","Pour in coconut milk while stirring, add eggs."],
+  ["Masak api kecil sampai kuah mengental dan bumbu meresap, sajikan.","Simmer until the sauce thickens and flavours soak in, serve."]],
+ tip:["Tusuk telur rebus dengan garpu supaya bumbu masuk.","Prick boiled eggs with a fork so seasoning gets in."]},
+{id:"kariayam",time:35,spice:1,tags:["keluarga"],main:"ayam",grad:["#ff9a3d","#7c5cff"],
+ name:["Kari Ayam Kentang","Chicken & Potato Curry"],
+ desc:["Rempah hangat, kuah kental, nasi nambah.","Warm spices, thick sauce, extra rice guaranteed."],
+ ing:[["ayam",500,"gram","g",1],["kentang",2,"buah","pcs",1],["santan",300,"ml","ml",1],["kunyit",1,"ruas","thumb",1],["jahe",1,"ruas","thumb",0],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["cabai",4,"buah","pcs",0],["serai",1,"batang","stalk",0]],
+ steps:[["Tumis bumbu halus dan serai sampai matang berminyak.","Fry blended spices and lemongrass until cooked and glossy."],
+  ["Masukkan ayam, aduk sampai berubah warna.","Add chicken, stir until it changes colour."],
+  ["Tuang air/santan encer, masak sampai ayam setengah empuk, masukkan kentang.","Add water or thin coconut milk, cook until chicken is half-tender, add potato."],
+  ["Tuang santan kental, bumbui, masak sampai kuah kental, sajikan.","Add thick coconut milk, season, cook until sauce thickens, serve."]],
+ tip:["Bumbu ditumis sampai benar-benar matang supaya kari tidak langu.","Fry the spice paste fully so the curry doesn't taste raw."]},
+{id:"semurtelur",time:20,spice:0,tags:["hemat","keluarga"],main:"telur",grad:["#b5651d","#ffb020"],
+ name:["Semur Telur Tahu","Soy-Braised Eggs & Tofu"],
+ desc:["Manis gurih, ramah anak, ramah kantong.","Sweet and savoury, kid- and wallet-friendly."],
+ ing:[["telur",4,"butir","pcs",1],["tahu",2,"buah","pcs",1],["kecap",4,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["tomat",1,"buah","pc",0]],
+ steps:[["Rebus telur, kupas. Goreng tahu setengah kering.","Boil and peel eggs. Fry tofu until half-crisp."],
+  ["Tumis bumbu halus sampai harum.","Fry blended shallots, garlic, and candlenut until fragrant."],
+  ["Tuang air dan kecap, masukkan telur dan tahu.","Add water and soy sauce, add eggs and tofu."],
+  ["Masak api kecil sampai kuah menyusut dan meresap, sajikan.","Simmer until sauce reduces and soaks in, serve."]],
+ tip:["Semur makin enak setelah didiamkan — bumbu makin meresap.","Semur tastes even better after resting."]},
+{id:"semurtahu",time:20,spice:1,tags:["hemat"],main:"tahu",grad:["#b5651d","#00c896"],
+ name:["Semur Tahu Kentang","Soy-Braised Tofu & Potato"],
+ desc:["Lauk sederhana berkuah kecap pekat.","A simple dish in a deep soy broth."],
+ ing:[["tahu",4,"buah","pcs",1],["kentang",2,"buah","pcs",1],["kecap",4,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["cabai",3,"buah","pcs",0],["daunsalam",2,"lembar","leaves",0]],
+ steps:[["Goreng tahu dan kentang setengah matang.","Fry tofu and potato until half-cooked."],
+  ["Tumis bawang dan cabai dengan daun salam.","Fry shallots, garlic, and chili with bay leaves."],
+  ["Tuang air dan kecap, masukkan tahu dan kentang.","Add water and soy sauce, add tofu and potato."],
+  ["Masak sampai kuah mengental, sajikan.","Cook until sauce thickens, serve."]],
+ tip:["Kentang digoreng dulu supaya tidak hancur di kuah.","Fry potato first so it holds in the broth."]},
+{id:"ayambalado",time:30,spice:2,tags:["keluarga"],main:"ayam",grad:["#ff4d6d","#ff9a3d"],
+ name:["Ayam Balado","Balado Chicken"],
+ desc:["Ayam goreng dibalut sambal balado nendang.","Fried chicken coated in punchy balado sambal."],
+ ing:[["ayam",500,"gram","g",1],["cabai",8,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Lumuri ayam jeruk nipis dan garam, goreng sampai matang keemasan.","Rub chicken with lime and salt, fry until golden and cooked."],
+  ["Haluskan kasar cabai, bawang, tomat. Tumis sampai matang berminyak.","Roughly blend chili, shallots, garlic, tomato. Fry until cooked and glossy."],
+  ["Bumbui garam dan gula.","Season with salt and sugar."],
+  ["Masukkan ayam, aduk sampai terbalut sambal, sajikan.","Add chicken, toss until coated, serve."]],
+ tip:["Sambal balado harus matang sempurna supaya awet dan tidak langu.","Cook balado fully so it keeps and doesn't taste raw."]},
+{id:"ayamtepung",time:30,spice:0,tags:["keluarga"],main:"ayam",grad:["#ffb020","#ff5fa2"],
+ name:["Ayam Goreng Tepung Renyah","Crispy Fried Chicken"],
+ desc:["Kriuknya awet, dagingnya juicy.","Long-lasting crunch, juicy meat."],
+ ing:[["ayam",500,"gram","g",1],["tepung",10,"sdm","tbsp",1],["bawangputih",3,"siung","cloves",1],["telur",1,"butir","pc",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Marinasi ayam dengan bawang putih halus, garam, merica, jeruk nipis 15 menit.","Marinate chicken with minced garlic, salt, pepper, and lime for 15 minutes."],
+  ["Siapkan tepung berbumbu dan air es.","Prepare seasoned flour and ice water."],
+  ["Gulingkan ayam ke tepung, celup air es, gulingkan lagi sambil dicubit-cubit.","Dredge chicken in flour, dip in ice water, dredge again while pinching for flakes."],
+  ["Goreng minyak banyak api sedang sampai keemasan dan matang, tiriskan.","Deep-fry over medium heat until golden and cooked, drain."]],
+ tip:["Air es dan cubitan tepung membuat kriuk keriting.","Ice water and pinched flour create craggy crunch."]},
+{id:"ayamsuwir",time:25,spice:1,tags:["keluarga","hemat"],main:"ayam",grad:["#ff7a59","#7c5cff"],
+ name:["Ayam Suwir Kecap","Shredded Soy Chicken"],
+ desc:["Cara enak menghabiskan sisa ayam.","A tasty way to finish leftover chicken."],
+ ing:[["ayam",400,"gram","g",1],["kecap",3,"sdm","tbsp",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["cabai",4,"buah","pcs",0],["daunsalam",2,"lembar","leaves",0],["lengkuas",1,"ruas","thumb",0]],
+ steps:[["Rebus ayam sampai matang, suwir-suwir dagingnya.","Boil chicken until cooked, shred the meat."],
+  ["Tumis bawang, cabai, daun salam, lengkuas sampai harum.","Fry shallots, garlic, chili, bay leaves, and galangal until fragrant."],
+  ["Masukkan ayam suwir dan kecap, beri sedikit air kaldu.","Add shredded chicken and soy sauce with a splash of broth."],
+  ["Masak sampai bumbu meresap dan agak kering, sajikan.","Cook until seasoning absorbs and it dries slightly, serve."]],
+ tip:["Simpan air rebusan ayam untuk sop atau nasi gurih.","Save the chicken broth for soup or savoury rice."]},
+{id:"ayamjamur",time:20,spice:1,tags:["sehat","cepat"],main:"ayam",grad:["#00b7eb","#7c5cff"],
+ name:["Ayam Tumis Jamur","Chicken & Mushroom Stir-fry"],
+ desc:["Gurih ringan, 20 menit jadi.","Light and savoury, ready in 20 minutes."],
+ ing:[["ayam",300,"gram fillet","g fillet",1],["jamur",150,"gram","g",1],["bawangbombay",1,"buah","pc",1],["bawangputih",3,"siung","cloves",1],["kecap",2,"sdm","tbsp",1],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Iris ayam tipis, bumbui garam dan merica.","Slice chicken thinly, season with salt and pepper."],
+  ["Tumis bawang bombay dan bawang putih, masukkan ayam sampai berubah warna.","Fry onion and garlic, add chicken until it changes colour."],
+  ["Masukkan jamur, masak sampai layu.","Add mushrooms, cook until wilted."],
+  ["Beri kecap, aduk, taburi daun bawang, sajikan.","Add soy sauce, toss, scatter spring onion, serve."]],
+ tip:["Ayam diiris tipis supaya cepat matang dan tetap lembut.","Thin chicken slices cook fast and stay tender."]},
+{id:"ayamkuning",time:35,spice:1,tags:["keluarga"],main:"ayam",grad:["#ffb020","#00c896"],
+ name:["Ayam Kuah Kuning","Turmeric Chicken Soup"],
+ desc:["Kuah kuning wangi kunyit dan serai.","A golden broth scented with turmeric and lemongrass."],
+ ing:[["ayam",500,"gram","g",1],["kunyit",1,"ruas","thumb",1],["santan",200,"ml encer","ml thin",0],["serai",2,"batang","stalks",1],["daunsalam",2,"lembar","leaves",0],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kemiri",2,"butir","pcs",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Tumis bumbu halus kunyit, bawang, kemiri dengan serai dan daun salam.","Fry blended turmeric, shallots, garlic, and candlenut with lemongrass and bay leaves."],
+  ["Masukkan ayam, aduk sampai berubah warna.","Add chicken, stir until it changes colour."],
+  ["Tuang air atau santan encer, masak sampai ayam empuk.","Add water or thin coconut milk, cook until chicken is tender."],
+  ["Bumbui garam, beri perasan jeruk nipis, sajikan.","Season with salt, add lime juice, serve."]],
+ tip:["Jeruk nipis di akhir membuat kuah kuning terasa segar.","Lime at the end keeps the golden broth fresh."]},
+{id:"ayamkemangi",time:25,spice:2,tags:["keluarga"],main:"ayam",grad:["#00c896","#ff4d6d"],
+ name:["Ayam Kemangi Pedas","Spicy Lemon Basil Chicken"],
+ desc:["Wangi kemangi, pedasnya nampol.","Fragrant basil, serious heat."],
+ ing:[["ayam",500,"gram","g",1],["kemangi",2,"genggam","handfuls",1],["cabai",8,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0],["tomat",1,"buah","pc",0],["serai",1,"batang","stalk",0]],
+ steps:[["Potong ayam kecil-kecil, goreng setengah matang atau rebus sebentar.","Cut chicken small, fry until half-cooked or parboil."],
+  ["Tumis bumbu halus cabai dan bawang dengan serai sampai matang.","Fry blended chili, shallots, and garlic with lemongrass until cooked."],
+  ["Masukkan ayam dan tomat, masak sampai bumbu meresap.","Add chicken and tomato, cook until flavours soak in."],
+  ["Matikan api, masukkan kemangi, aduk sampai layu, sajikan.","Turn off heat, fold in basil until wilted, serve."]],
+ tip:["Kemangi masuk terakhir supaya wanginya tidak hilang.","Basil goes in last so its fragrance stays."]},
+{id:"ikankecap",time:20,spice:1,tags:["keluarga"],main:"ikan",grad:["#00b7eb","#b5651d"],
+ name:["Ikan Kecap Jahe","Ginger Soy Fish"],
+ desc:["Manis gurih wangi jahe, tidak amis.","Sweet, savoury, gingery — no fishiness."],
+ ing:[["ikan",2,"ekor","whole",1],["kecap",3,"sdm","tbsp",1],["jahe",1,"ruas","thumb",1],["bawangbombay",1,"buah","pc",1],["bawangputih",2,"siung","cloves",0],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Lumuri ikan jeruk nipis dan garam, goreng sampai matang.","Rub fish with lime and salt, fry until cooked."],
+  ["Tumis bawang bombay, bawang putih, jahe, cabai sampai harum.","Fry onion, garlic, ginger, and chili until fragrant."],
+  ["Tuang kecap dan sedikit air, masak sampai mengental.","Add soy sauce and a splash of water, cook until thick."],
+  ["Siram ke ikan, taburi daun bawang, sajikan.","Pour over fish, scatter spring onion, serve."]],
+ tip:["Jahe adalah kunci menghilangkan bau amis ikan.","Ginger is the key to removing fishiness."]},
+{id:"ikankuahasam",time:25,spice:1,tags:["sehat","keluarga"],main:"ikan",grad:["#00b7eb","#00c896"],
+ name:["Ikan Kuah Asam","Sour Fish Soup"],
+ desc:["Segar asam pedas, ringan tanpa santan.","Fresh, sour-spicy, light without coconut milk."],
+ ing:[["ikan",2,"ekor","whole",1],["tomat",2,"buah","pcs",1],["kemangi",1,"genggam","handful",0],["kunyit",1,"ruas","thumb",1],["jahe",1,"ruas","thumb",0],["bawangmerah",4,"siung","cloves",1],["cabai",4,"buah","pcs",0],["serai",1,"batang","stalk",0],["jeruknipis",1,"buah","pc",1]],
+ steps:[["Didihkan air dengan bumbu halus kunyit, jahe, bawang, serai.","Boil water with blended turmeric, ginger, shallots, and lemongrass."],
+  ["Masukkan ikan dan tomat, masak api kecil sampai ikan matang.","Add fish and tomato, simmer until fish is cooked."],
+  ["Bumbui garam, beri perasan jeruk nipis.","Season with salt, add lime juice."],
+  ["Masukkan kemangi, matikan api, sajikan.","Add basil, turn off heat, serve."]],
+ tip:["Ikan jangan diaduk kasar supaya tidak hancur.","Don't stir fish roughly or it breaks apart."]},
+{id:"ikantepung",time:20,spice:0,tags:["keluarga","cepat"],main:"ikan",grad:["#ffb020","#00b7eb"],
+ name:["Ikan Goreng Tepung","Crispy Fried Fish"],
+ desc:["Renyah di luar, lembut di dalam — anak-anak suka.","Crisp outside, tender inside — kids love it."],
+ ing:[["ikan",300,"gram fillet","g fillet",1],["tepung",6,"sdm","tbsp",1],["telur",1,"butir","pc",1],["bawangputih",2,"siung","cloves",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Potong ikan memanjang, lumuri jeruk nipis, garam, bawang putih halus.","Cut fish into strips, rub with lime, salt, and minced garlic."],
+  ["Celupkan ke kocokan telur, gulingkan ke tepung berbumbu.","Dip in beaten egg, coat in seasoned flour."],
+  ["Goreng minyak panas sampai keemasan dan renyah.","Fry in hot oil until golden and crisp."],
+  ["Tiriskan, sajikan dengan saus tomat atau sambal kecap.","Drain, serve with tomato sauce or chili soy dip."]],
+ tip:["Minyak harus panas supaya tepung langsung renyah, tidak berminyak.","Hot oil makes the coating crisp, not greasy."]},
+{id:"udangbalado",time:20,spice:2,tags:["keluarga"],main:"udang",grad:["#ff4d6d","#ff9a3d"],
+ name:["Udang Balado","Balado Shrimp"],
+ desc:["Udang manis bertemu sambal balado.","Sweet shrimp meets balado sambal."],
+ ing:[["udang",300,"gram","g",1],["cabai",7,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Bersihkan udang, beri jeruk nipis dan garam, goreng sebentar sampai kemerahan.","Clean shrimp, add lime and salt, fry briefly until pink."],
+  ["Tumis bumbu balado kasar sampai matang berminyak.","Fry coarse balado paste until cooked and glossy."],
+  ["Bumbui garam dan gula.","Season with salt and sugar."],
+  ["Masukkan udang, aduk cepat, angkat dan sajikan.","Add shrimp, toss quickly, remove and serve."]],
+ tip:["Udang masuk terakhir dan sebentar saja supaya tetap juicy.","Shrimp go in last, briefly, to stay juicy."]},
+{id:"udangbuncis",time:15,spice:1,tags:["sehat","cepat"],main:"udang",grad:["#00c896","#ff5fa2"],
+ name:["Tumis Udang Buncis","Shrimp & Green Bean Stir-fry"],
+ desc:["Renyah buncis, manis udang.","Crunchy beans, sweet shrimp."],
+ ing:[["udang",250,"gram","g",1],["buncis",200,"gram","g",1],["bawangputih",3,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Iris buncis serong, bersihkan udang.","Slice beans diagonally, clean shrimp."],
+  ["Tumis bawang dan cabai sampai harum.","Fry shallots, garlic, and chili until fragrant."],
+  ["Masukkan buncis dengan sedikit air, masak sampai setengah empuk.","Add beans with a splash of water, cook until half-tender."],
+  ["Masukkan udang, masak sampai kemerahan, bumbui, sajikan.","Add shrimp, cook until pink, season, serve."]],
+ tip:["Buncis duluan, udang belakangan — dua-duanya matang pas.","Beans first, shrimp last — both finish perfectly."]},
+{id:"dagingladahitam",time:30,spice:1,tags:["keluarga"],main:"daging",grad:["#17203a","#7c5cff"],
+ name:["Daging Lada Hitam","Black Pepper Beef"],
+ desc:["Gurih pedas lada, ala restoran Chinese.","Savoury pepper heat, Chinese-restaurant style."],
+ ing:[["daging",400,"gram iris tipis","g thinly sliced",1],["bawangbombay",1,"buah","pc",1],["bawangputih",3,"siung","cloves",1],["kecap",3,"sdm","tbsp",1],["jahe",1,"ruas","thumb",0],["cabai",2,"buah","pcs",0]],
+ steps:[["Iris daging tipis melawan serat, marinasi kecap dan merica hitam tumbuk kasar.","Slice beef thinly against the grain, marinate with soy sauce and coarse black pepper."],
+  ["Tumis bawang bombay dan bawang putih sampai harum.","Fry onion and garlic until fragrant."],
+  ["Masukkan daging api besar, aduk cepat sampai berubah warna.","Add beef over high heat, toss quickly until it changes colour."],
+  ["Bumbui garam dan gula, masak sampai kuah mengental, sajikan.","Season with salt and sugar, cook until sauce thickens, serve."]],
+ tip:["Api besar dan irisan tipis membuat daging tetap empuk.","High heat and thin slices keep beef tender."]},
+{id:"dagingkecapjahe",time:40,spice:1,tags:["keluarga"],main:"daging",grad:["#b5651d","#7c5cff"],
+ name:["Daging Kecap Jahe","Ginger Soy Beef"],
+ desc:["Empuk, manis gurih, wangi jahe.","Tender, sweet-savoury, fragrant with ginger."],
+ ing:[["daging",400,"gram","g",1],["kecap",4,"sdm","tbsp",1],["jahe",1,"ruas besar","large thumb",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0],["cabai",3,"buah","pcs",0],["daunsalam",2,"lembar","leaves",0]],
+ steps:[["Tumis bumbu halus dan jahe geprek dengan daun salam.","Fry blended shallots and garlic with bruised ginger and bay leaves."],
+  ["Masukkan daging, aduk sampai berubah warna.","Add beef, stir until it changes colour."],
+  ["Tuang air dan kecap, masak api kecil sampai daging empuk.","Add water and soy sauce, simmer until beef is tender."],
+  ["Masak sampai kuah mengental, sajikan.","Cook until sauce thickens, serve."]],
+ tip:["Tambahkan air sedikit-sedikit bila daging belum empuk.","Add water a little at a time if beef isn't tender yet."]},
+{id:"tongseng",time:40,spice:2,tags:["keluarga"],main:"daging",grad:["#ff7a59","#b5651d"],
+ name:["Tongseng Daging","Beef Tongseng"],
+ desc:["Kuah santan pedas manis dengan kol dan tomat.","Spicy-sweet coconut broth with cabbage and tomato."],
+ ing:[["daging",400,"gram","g",1],["kol",150,"gram","g",1],["tomat",2,"buah","pcs",1],["santan",250,"ml","ml",1],["kecap",3,"sdm","tbsp",1],["cabai",6,"buah","pcs",0],["bawangmerah",5,"siung","cloves",1],["bawangputih",3,"siung","cloves",0],["kunyit",1,"ruas","thumb",0],["serai",1,"batang","stalk",0]],
+ steps:[["Tumis bumbu halus dan serai sampai matang.","Fry blended spices and lemongrass until cooked."],
+  ["Masukkan daging, aduk, tuang air, masak sampai empuk.","Add beef, stir, add water, cook until tender."],
+  ["Tuang santan dan kecap, bumbui garam dan gula.","Add coconut milk and soy sauce, season with salt and sugar."],
+  ["Masukkan kol, tomat, cabai utuh, masak sebentar, sajikan.","Add cabbage, tomato, and whole chilies, cook briefly, serve."]],
+ tip:["Kol dan tomat masuk terakhir supaya tetap segar.","Cabbage and tomato go in last to stay fresh."]},
+{id:"baksobakar",time:15,spice:1,tags:["snack","cepat"],main:"bakso",grad:["#ff7a59","#ffb020"],
+ name:["Bakso Bakar Kecap","Grilled Soy Meatballs"],
+ desc:["Jajanan kaki lima versi dapur sendiri.","Street-food style, from your own kitchen."],
+ ing:[["bakso",12,"butir","pcs",1],["kecap",3,"sdm","tbsp",1],["bawangputih",2,"siung","cloves",0],["cabai",4,"buah","pcs",0],["margarin",1,"sdm","tbsp",0]],
+ steps:[["Belah bakso jangan sampai putus, tusuk dengan tusuk sate bila ada.","Score meatballs without cutting through, skewer if you like."],
+  ["Campur kecap, bawang putih halus, cabai halus, dan margarin leleh.","Mix soy sauce, minced garlic, ground chili, and melted margarine."],
+  ["Oles bakso dengan bumbu, bakar di teflon sambil dibolak-balik.","Brush meatballs with sauce, grill in a pan, turning often."],
+  ["Oles lagi sampai bumbu mengental dan agak karamel, sajikan.","Brush again until sauce thickens and caramelises, serve."]],
+ tip:["Api kecil supaya kecap tidak gosong sebelum bakso panas merata.","Low heat so soy sauce doesn't burn before meatballs heat through."]},
+{id:"sosistelurgulung",time:15,spice:0,tags:["cepat"],main:"sosis",grad:["#ffb020","#ff5fa2"],
+ name:["Telur Gulung Sosis","Sausage Egg Roll"],
+ desc:["Bekal anak yang selalu habis.","A lunchbox item that always disappears."],
+ ing:[["sosis",4,"buah","pcs",1],["telur",3,"butir","pcs",1],["daunbawang",1,"batang","stalk",0],["wortel",0.5,"buah","pc",0]],
+ steps:[["Kocok telur dengan garam, daun bawang, dan wortel parut.","Beat eggs with salt, spring onion, and grated carrot."],
+  ["Tuang sebagian telur tipis di teflon, letakkan sosis di ujung, gulung.","Pour some egg thinly in a pan, place sausage at the edge, roll."],
+  ["Geser gulungan, tuang telur lagi, gulung kembali sampai habis.","Push roll aside, pour more egg, roll again until used up."],
+  ["Potong-potong, sajikan dengan saus tomat.","Slice and serve with tomato sauce."]],
+ tip:["Api kecil membuat telur gulung mulus tidak gosong.","Low heat keeps the egg roll smooth and unburnt."]},
+{id:"telurceplokkecap",time:10,spice:1,tags:["cepat","hemat"],main:"telur",grad:["#ffb020","#b5651d"],
+ name:["Telur Ceplok Kecap","Soy Fried Eggs"],
+ desc:["Menu darurat paling nikmat.","The tastiest emergency menu."],
+ ing:[["telur",3,"butir","pcs",1],["kecap",3,"sdm","tbsp",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",1,"siung","clove",0],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Ceplok telur setengah matang, sisihkan.","Fry eggs sunny-side up, set aside."],
+  ["Tumis bawang dan cabai iris sampai harum.","Fry sliced shallots, garlic, and chili until fragrant."],
+  ["Tuang kecap dan sedikit air, didihkan.","Add soy sauce and a splash of water, bring to a boil."],
+  ["Masukkan telur, siram-siram kuah, taburi daun bawang, sajikan.","Add eggs, spoon sauce over, scatter spring onion, serve."]],
+ tip:["Kuning telur setengah matang membuat kuah kecap makin gurih.","A runny yolk makes the soy sauce richer."]},
+{id:"telurtomat",time:12,spice:1,tags:["cepat","sehat","hemat"],main:"telur",grad:["#ff4d6d","#ffb020"],
+ name:["Orak-Arik Telur Tomat","Tomato Egg Stir-fry"],
+ desc:["Asam manis segar, 12 menit jadi.","Fresh sweet-sour, ready in 12 minutes."],
+ ing:[["telur",3,"butir","pcs",1],["tomat",3,"buah","pcs",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",1,"siung","clove",0],["daunbawang",1,"batang","stalk",0],["gulamerah",1,"sdt","tsp",0]],
+ steps:[["Orak-arik telur setengah matang, sisihkan.","Scramble eggs until just set, set aside."],
+  ["Tumis bawang, masukkan tomat potong, masak sampai hancur jadi saus.","Fry shallots and garlic, add chopped tomato, cook until it breaks into a sauce."],
+  ["Bumbui garam dan gula.","Season with salt and sugar."],
+  ["Masukkan telur, aduk rata, taburi daun bawang, sajikan.","Fold in eggs, scatter spring onion, serve."]],
+ tip:["Tomat yang matang memberi rasa asam manis alami.","Ripe tomatoes give natural sweet-sour flavour."]},
+{id:"telurkukus",time:15,spice:0,tags:["sehat","cepat"],main:"telur",grad:["#ffb020","#7ee787"],
+ name:["Telur Kukus Lembut","Silky Steamed Egg"],
+ desc:["Selembut puding, cocok untuk anak dan saat sakit.","Pudding-soft, perfect for kids and sick days."],
+ ing:[["telur",3,"butir","pcs",1],["daunbawang",1,"batang","stalk",0],["kecap",1,"sdt","tsp",0],["margarin",1,"sdt","tsp",0]],
+ steps:[["Kocok telur dengan air hangat 1,5 kali volume telur dan garam.","Beat eggs with warm water 1.5× the egg volume and salt."],
+  ["Saring ke mangkuk tahan panas, tutup dengan piring.","Strain into a heatproof bowl, cover with a plate."],
+  ["Kukus api kecil 10 menit sampai set lembut.","Steam on low for 10 minutes until softly set."],
+  ["Beri sedikit kecap dan margarin, taburi daun bawang, sajikan.","Add a little soy sauce and margarine, scatter spring onion, serve."]],
+ tip:["Api kecil dan disaring adalah kunci telur kukus mulus.","Low heat and straining are the keys to silky steamed egg."]},
+{id:"tempebalado",time:20,spice:2,tags:["hemat"],main:"tempe",grad:["#ff4d6d","#00c896"],
+ name:["Tempe Balado","Balado Tempeh"],
+ desc:["Tempe goreng dibalut sambal balado.","Fried tempeh coated in balado sambal."],
+ ing:[["tempe",1,"papan","block",1],["cabai",7,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",2,"siung","cloves",0]],
+ steps:[["Potong tempe, goreng sampai keemasan.","Cut tempeh, fry until golden."],
+  ["Tumis bumbu balado kasar sampai matang berminyak.","Fry coarse balado paste until cooked and glossy."],
+  ["Bumbui garam dan gula.","Season with salt and sugar."],
+  ["Masukkan tempe, aduk rata, sajikan.","Fold in tempeh and serve."]],
+ tip:["Tempe digoreng kering supaya tetap renyah kena sambal.","Fry tempeh crisp so it stays crunchy in sambal."]},
+{id:"tempetepung",time:15,spice:0,tags:["snack","hemat","cepat"],main:"tempe",grad:["#ff9a3d","#00c896"],
+ name:["Tempe Goreng Tepung","Crispy Tempeh Fritters"],
+ desc:["Renyah gurih, cocol sambal kecap.","Crisp and savoury, with chili soy dip."],
+ ing:[["tempe",1,"papan","block",1],["tepung",6,"sdm","tbsp",1],["daunbawang",2,"batang","stalks",0],["bawangputih",2,"siung","cloves",0],["kunyit",0.5,"ruas","thumb",0]],
+ steps:[["Iris tempe tipis.","Slice tempeh thinly."],
+  ["Buat adonan tepung, bawang putih, kunyit, garam, air, dan daun bawang.","Make batter with flour, garlic, turmeric, salt, water, and spring onion."],
+  ["Celupkan tempe sampai terbalut.","Dip tempeh until coated."],
+  ["Goreng minyak panas sampai renyah keemasan, tiriskan.","Fry in hot oil until crisp and golden, drain."]],
+ tip:["Adonan agak kental membuat lapisan tepung menempel rata.","A thicker batter coats evenly."]},
+{id:"tahubalado",time:20,spice:2,tags:["hemat"],main:"tahu",grad:["#ff4d6d","#ffb020"],
+ name:["Tahu Balado","Balado Tofu"],
+ desc:["Tahu berkulit, sambalnya nempel.","Crisp-skinned tofu, sambal clinging on."],
+ ing:[["tahu",4,"buah","pcs",1],["cabai",7,"buah","pcs",1],["tomat",2,"buah","pcs",1],["bawangmerah",5,"siung","cloves",1],["bawangputih",2,"siung","cloves",0]],
+ steps:[["Potong tahu, goreng sampai berkulit.","Cut tofu, fry until it forms a skin."],
+  ["Tumis bumbu balado kasar sampai matang berminyak.","Fry coarse balado paste until cooked and glossy."],
+  ["Bumbui garam dan gula.","Season with salt and sugar."],
+  ["Masukkan tahu, aduk rata, sajikan.","Fold in tofu and serve."]],
+ tip:["Tahu digoreng sampai berkulit supaya tidak hancur diaduk.","Fry tofu until skinned so it doesn't break when tossed."]},
+{id:"tahukecap",time:15,spice:1,tags:["hemat","cepat"],main:"tahu",grad:["#b5651d","#00b7eb"],
+ name:["Tahu Kecap Cabai Hijau","Tofu in Soy & Green Chili"],
+ desc:["Manis gurih dengan gigitan cabai.","Sweet-savoury with a chili bite."],
+ ing:[["tahu",4,"buah","pcs",1],["kecap",3,"sdm","tbsp",1],["cabai",5,"buah","pcs",1],["bawangmerah",4,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["tomat",1,"buah","pc",0]],
+ steps:[["Goreng tahu setengah kering.","Fry tofu until half-crisp."],
+  ["Tumis bawang dan cabai iris, masukkan tomat.","Fry sliced shallots, garlic, and chili, add tomato."],
+  ["Tuang kecap dan sedikit air, didihkan.","Add soy sauce and a splash of water, bring to a boil."],
+  ["Masukkan tahu, masak sampai bumbu meresap, sajikan.","Add tofu, cook until flavours soak in, serve."]],
+ tip:["Sedikit air membantu kecap meresap ke tahu.","A splash of water helps soy sauce soak into tofu."]},
+{id:"tahutelur",time:15,spice:1,tags:["hemat","cepat"],main:"tahu",grad:["#ffb020","#00c896"],
+ name:["Tahu Telur Kecap","Tofu Egg Omelette with Soy"],
+ desc:["Gurih telur, lembut tahu, saus kecap kacang sederhana.","Savoury egg, soft tofu, simple peanut-soy sauce."],
+ ing:[["tahu",2,"buah","pcs",1],["telur",3,"butir","pcs",1],["kacangtanah",3,"sdm goreng","tbsp fried",0],["kecap",3,"sdm","tbsp",1],["bawangputih",2,"siung","cloves",0],["cabai",3,"buah","pcs",0],["tauge",100,"gram","g",0],["seledri",1,"batang","stalk",0]],
+ steps:[["Potong tahu dadu kecil, campur kocokan telur dan garam.","Cube tofu small, mix with beaten egg and salt."],
+  ["Goreng jadi dadar tebal sampai keemasan kedua sisi.","Fry into a thick omelette, golden on both sides."],
+  ["Haluskan kacang, bawang putih, cabai; campur kecap dan sedikit air hangat.","Grind peanuts, garlic, and chili; mix with soy sauce and warm water."],
+  ["Siram saus di atas tahu telur, taburi tauge dan seledri, sajikan.","Pour sauce over, top with bean sprouts and celery, serve."]],
+ tip:["Tauge disiram air panas sebentar supaya tetap renyah segar.","Blanch bean sprouts briefly to keep them crisp and fresh."]},
+{id:"perkedeltahu",time:20,spice:0,tags:["hemat","snack"],main:"tahu",grad:["#ffb020","#7ee787"],
+ name:["Perkedel Tahu","Tofu Fritters"],
+ desc:["Lembut di dalam, renyah di luar.","Soft inside, crisp outside."],
+ ing:[["tahu",4,"buah","pcs",1],["telur",1,"butir","pc",1],["tepung",3,"sdm","tbsp",1],["daunbawang",2,"batang","stalks",0],["bawangputih",2,"siung","cloves",0],["wortel",0.5,"buah","pc",0]],
+ steps:[["Hancurkan tahu, peras airnya.","Mash tofu, squeeze out water."],
+  ["Campur telur, tepung, daun bawang, wortel parut, bawang putih, garam, merica.","Mix egg, flour, spring onion, grated carrot, garlic, salt, and pepper."],
+  ["Bentuk bulat-bulat dengan sendok.","Shape into balls with a spoon."],
+  ["Goreng minyak panas sampai keemasan, tiriskan.","Fry in hot oil until golden, drain."]],
+ tip:["Tahu diperas supaya perkedel tidak lembek dan buyar.","Squeeze tofu so fritters hold together."]},
+{id:"perkedeljagung",time:20,spice:1,tags:["snack","hemat"],main:"jagung",grad:["#ffb020","#ff7a59"],
+ name:["Perkedel Jagung","Corn Fritters"],
+ desc:["Manis jagung, renyah tepung — camilan sore.","Sweet corn, crisp batter — an afternoon snack."],
+ ing:[["jagung",2,"buah","pcs",1],["tepung",6,"sdm","tbsp",1],["telur",1,"butir","pc",1],["daunbawang",2,"batang","stalks",0],["bawangmerah",3,"siung","cloves",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Serut jagung, sebagian dihaluskan kasar.","Cut kernels; roughly crush some of them."],
+  ["Campur tepung, telur, daun bawang, bawang, cabai, garam, sedikit air.","Mix flour, egg, spring onion, shallots, chili, salt, and a little water."],
+  ["Aduk jagung ke adonan.","Fold corn into batter."],
+  ["Goreng sesendok-sesendok sampai renyah keemasan.","Fry spoonfuls until crisp and golden."]],
+ tip:["Sebagian jagung dihaluskan membuat perkedel lebih manis dan menyatu.","Crushing some corn makes fritters sweeter and cohesive."]},
+{id:"nasgorayam",time:20,spice:1,tags:["cepat","keluarga"],main:"beras",grad:["#ff9a3d","#7c5cff"],
+ name:["Nasi Goreng Ayam","Chicken Fried Rice"],
+ desc:["Sisa nasi dan sisa ayam jadi menu baru.","Leftover rice and chicken become a new menu."],
+ ing:[["beras",2,"piring nasi","plates of rice",1],["ayam",150,"gram suwir","g shredded",1],["telur",2,"butir","pcs",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kecap",2,"sdm","tbsp",1],["cabai",3,"buah","pcs",0],["daunbawang",1,"batang","stalk",0],["wortel",0.5,"buah","pc",0]],
+ steps:[["Orak-arik telur, sisihkan di pinggir wajan.","Scramble eggs, push to the side of the wok."],
+  ["Tumis bawang dan cabai sampai harum, masukkan ayam suwir dan wortel.","Fry shallots, garlic, and chili until fragrant, add shredded chicken and carrot."],
+  ["Masukkan nasi, aduk api besar.","Add rice, toss over high heat."],
+  ["Beri kecap, garam, merica, taburi daun bawang, sajikan.","Add soy sauce, salt, and pepper, scatter spring onion, serve."]],
+ tip:["Nasi dingin semalam adalah bahan nasi goreng terbaik.","Overnight cold rice makes the best fried rice."]},
+{id:"nasgorsosis",time:15,spice:1,tags:["cepat"],main:"beras",grad:["#ff5fa2","#ffb020"],
+ name:["Nasi Goreng Sosis","Sausage Fried Rice"],
+ desc:["Favorit anak kos dan anak-anak.","A favourite of students and kids alike."],
+ ing:[["beras",2,"piring nasi","plates of rice",1],["sosis",4,"buah","pcs",1],["telur",2,"butir","pcs",1],["bawangmerah",3,"siung","cloves",1],["bawangputih",2,"siung","cloves",0],["kecap",2,"sdm","tbsp",1],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Potong sosis, goreng sebentar, orak-arik telur.","Cut sausages, fry briefly, scramble eggs."],
+  ["Tumis bawang sampai harum.","Fry shallots and garlic until fragrant."],
+  ["Masukkan nasi, aduk api besar sampai rata.","Add rice, toss over high heat until even."],
+  ["Beri kecap, garam, merica, taburi daun bawang, sajikan.","Add soy sauce, salt, and pepper, scatter spring onion, serve."]],
+ tip:["Sosis digoreng dulu supaya aromanya keluar.","Fry sausage first to bring out its aroma."]},
+{id:"buburayam",time:35,spice:0,tags:["sehat","keluarga"],main:"beras",grad:["#00b7eb","#ffb020"],
+ name:["Bubur Ayam Sederhana","Simple Chicken Congee"],
+ desc:["Hangat dan lembut untuk pagi atau saat kurang enak badan.","Warm and gentle for mornings or unwell days."],
+ ing:[["beras",1,"gelas","cup",1],["ayam",200,"gram","g",1],["jahe",1,"ruas","thumb",1],["bawangputih",2,"siung","cloves",0],["daunsalam",2,"lembar","leaves",0],["daunbawang",1,"batang","stalk",0],["seledri",1,"batang","stalk",0],["kecap",1,"sdm","tbsp",0]],
+ steps:[["Rebus ayam dengan jahe dan daun salam, suwir dagingnya, simpan kaldunya.","Boil chicken with ginger and bay leaves, shred meat, keep the broth."],
+  ["Masak beras dengan kaldu banyak sambil diaduk sampai jadi bubur lembut.","Cook rice in plenty of broth, stirring, until it becomes soft congee."],
+  ["Bumbui garam dan merica.","Season with salt and pepper."],
+  ["Sajikan dengan ayam suwir, daun bawang, seledri, dan kecap.","Serve with shredded chicken, spring onion, celery, and soy sauce."]],
+ tip:["Aduk bubur sesekali supaya tidak gosong di dasar.","Stir congee occasionally so it doesn't catch at the bottom."]},
+{id:"miekuah",time:15,spice:1,tags:["cepat","hemat"],main:"mie",grad:["#00b7eb","#ff9a3d"],
+ name:["Mie Kuah Telur Sayur","Noodle Soup with Egg & Vegetables"],
+ desc:["Kuah hangat untuk malam hujan.","A warm broth for rainy nights."],
+ ing:[["mie",2,"keping","cakes",1],["telur",2,"butir","pcs",1],["sawi",1,"ikat","bunch",1],["wortel",1,"buah","pc",0],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["daunbawang",1,"batang","stalk",0],["cabai",3,"buah","pcs",0]],
+ steps:[["Tumis bawang dan cabai, tuang air, didihkan.","Fry shallots, garlic, and chili, add water, bring to a boil."],
+  ["Masukkan wortel dan mie, masak sampai mie lemas.","Add carrot and noodles, cook until noodles soften."],
+  ["Ceplok telur ke kuah, masak sampai set, masukkan sawi.","Crack eggs into the broth, cook until set, add mustard greens."],
+  ["Bumbui garam, merica, kecap, taburi daun bawang, sajikan.","Season with salt, pepper, and soy sauce, scatter spring onion, serve."]],
+ tip:["Telur diceplok langsung di kuah membuat kuah lebih gurih.","Poaching egg in the broth makes it richer."]},
+{id:"miegorengayam",time:20,spice:1,tags:["cepat","keluarga"],main:"mie",grad:["#ff7a59","#7c5cff"],
+ name:["Mie Goreng Ayam","Chicken Fried Noodles"],
+ desc:["Mie goreng naik kelas dengan ayam suwir.","Fried noodles upgraded with shredded chicken."],
+ ing:[["mie",2,"keping","cakes",1],["ayam",150,"gram suwir","g shredded",1],["telur",1,"butir","pc",0],["sawi",1,"ikat","bunch",1],["kol",100,"gram","g",0],["bawangputih",2,"siung","cloves",1],["bawangmerah",3,"siung","cloves",0],["kecap",3,"sdm","tbsp",1],["daunbawang",1,"batang","stalk",0]],
+ steps:[["Rebus mie setengah matang, tiriskan, beri kecap dan minyak, aduk.","Boil noodles until half-cooked, drain, toss with soy sauce and oil."],
+  ["Tumis bawang, masukkan ayam suwir dan sayur.","Fry shallots and garlic, add shredded chicken and vegetables."],
+  ["Masukkan mie, aduk api besar sampai rata dan agak kering.","Add noodles, toss over high heat until even and slightly dry."],
+  ["Bumbui garam dan merica, taburi daun bawang, sajikan.","Season with salt and pepper, scatter spring onion, serve."]],
+ tip:["Mie dibumbui kecap duluan supaya warna dan rasa rata.","Season noodles with soy sauce first for even colour and taste."]},
+{id:"bihunkuah",time:15,spice:1,tags:["cepat","sehat"],main:"bihun",grad:["#00b7eb","#00c896"],
+ name:["Bihun Kuah Bakso","Vermicelli Soup with Meatballs"],
+ desc:["Ringan, hangat, mengenyangkan.","Light, warm, and filling."],
+ ing:[["bihun",2,"keping","cakes",1],["bakso",8,"butir","pcs",1],["sawi",1,"ikat","bunch",1],["wortel",1,"buah","pc",0],["bawangputih",2,"siung","cloves",1],["daunbawang",1,"batang","stalk",0],["seledri",1,"batang","stalk",0]],
+ steps:[["Tumis bawang putih, tuang air, didihkan.","Fry garlic, add water, bring to a boil."],
+  ["Masukkan bakso dan wortel, masak sampai empuk.","Add meatballs and carrot, cook until tender."],
+  ["Masukkan bihun dan sawi, masak sampai bihun lemas.","Add vermicelli and mustard greens, cook until vermicelli softens."],
+  ["Bumbui garam dan merica, taburi daun bawang dan seledri, sajikan.","Season with salt and pepper, scatter spring onion and celery, serve."]],
+ tip:["Bihun cepat lembek — masukkan terakhir.","Vermicelli softens fast — add it last."]},
+{id:"kolak",time:25,spice:0,tags:["snack","hemat"],main:"pisang",grad:["#ffb020","#ff5fa2"],
+ name:["Kolak Pisang Ubi","Banana & Sweet Potato in Coconut Sugar Soup"],
+ desc:["Manis hangat gula merah dan santan.","Warm sweetness of palm sugar and coconut milk."],
+ ing:[["pisang",4,"buah kepok","kepok bananas",1],["ubi",1,"buah","pc",1],["santan",300,"ml","ml",1],["gulamerah",3,"sdm","tbsp",1],["daunsalam",2,"lembar","leaves",0]],
+ steps:[["Didihkan air dengan gula merah dan daun salam sampai larut.","Boil water with palm sugar and bay leaves until dissolved."],
+  ["Masukkan ubi potong, masak sampai empuk.","Add sweet potato pieces, cook until tender."],
+  ["Masukkan pisang, tuang santan sambil diaduk.","Add banana, pour in coconut milk while stirring."],
+  ["Beri sejumput garam, didihkan pelan, sajikan hangat atau dingin.","Add a pinch of salt, bring to a gentle boil, serve warm or chilled."]],
+ tip:["Sejumput garam membuat manis kolak lebih keluar.","A pinch of salt brings out the sweetness."]},
+{id:"singkonggoreng",time:25,spice:0,tags:["snack","hemat"],main:"singkong",grad:["#ffb020","#b5651d"],
+ name:["Singkong Goreng Merekah","Crispy Fried Cassava"],
+ desc:["Merekah, gurih bawang, teman kopi.","Cracked open, garlicky — coffee's companion."],
+ ing:[["singkong",500,"gram","g",1],["bawangputih",3,"siung","cloves",1],["kunyit",0.5,"ruas","thumb",0]],
+ steps:[["Kupas singkong, potong-potong, rebus dengan bawang putih, kunyit, garam sampai empuk merekah.","Peel and cut cassava, boil with garlic, turmeric, and salt until tender and cracked."],
+  ["Tiriskan, biarkan uapnya hilang.","Drain and let steam escape."],
+  ["Goreng minyak panas sampai renyah keemasan.","Fry in hot oil until crisp and golden."],
+  ["Sajikan hangat dengan sambal atau keju parut bila ada.","Serve warm with sambal or grated cheese if you have it."]],
+ tip:["Direbus bumbu dulu adalah kunci singkong merekah gurih.","Boiling in seasoning first is the key to savoury cracked cassava."]},
+{id:"pecel",time:20,spice:1,tags:["sehat","hemat"],main:"kangkung",grad:["#00c896","#ffb020"],
+ name:["Pecel Sayur Sambal Kacang","Vegetables with Peanut Sauce"],
+ desc:["Sayur rebus disiram sambal kacang gurih pedas.","Blanched vegetables under savoury-spicy peanut sauce."],
+ ing:[["kangkung",1,"ikat","bunch",1],["tauge",100,"gram","g",1],["kacangpanjang",5,"lonjor","stalks",1],["kacangtanah",5,"sdm goreng","tbsp fried",1],["cabai",4,"buah","pcs",0],["bawangputih",2,"siung","cloves",0],["gulamerah",1,"sdm","tbsp",1],["jeruknipis",1,"buah","pc",0]],
+ steps:[["Rebus sayur bergantian sebentar saja, tiriskan.","Blanch vegetables one by one briefly, drain."],
+  ["Haluskan kacang tanah, cabai, bawang putih, gula merah, garam.","Grind peanuts, chili, garlic, palm sugar, and salt."],
+  ["Encerkan dengan air hangat dan perasan jeruk nipis sampai kental pas.","Thin with warm water and lime juice to a thick sauce."],
+  ["Siram sambal kacang di atas sayur, sajikan dengan nasi atau lontong.","Pour peanut sauce over vegetables, serve with rice or rice cake."]],
+ tip:["Sayur direbus sebentar supaya tetap hijau dan renyah.","Blanch vegetables briefly to keep them green and crisp."]}
+];
+var RECIPE = {};
+RECIPES.forEach(function(r){ RECIPE[r.id] = r; });
+</script>
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var state = {
+  selected: new Set(), priority: new Set(), prioMode: false,
+  portions: 2, spice: 1, maxTime: 0,
+  avoid: new Set(), modes: new Set(),
+  favorites: new Set(), cooked: new Set(), cookedAt: {},
+  history: [], plan: null, week: null,
+  bought: new Set(), weekBought: new Set(), collTab: "history"
+};
+
+/* ---------- simpan di perangkat (aman bila penyimpanan tidak tersedia) ---------- */
+var STORE_KEY = "masak-apa-hari-ini-v1";
+var storageOK = (function(){
+  try { localStorage.setItem(STORE_KEY + "-test", "1"); localStorage.removeItem(STORE_KEY + "-test"); return true; }
+  catch(e){ return false; }
+})();
+var seenHelp = false;
+function save(){
+  if (!storageOK) return;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      lang: LANG, seenHelp: seenHelp,
+      selected: Array.from(state.selected), priority: Array.from(state.priority),
+      portions: state.portions, spice: state.spice, maxTime: state.maxTime,
+      avoid: Array.from(state.avoid), modes: Array.from(state.modes),
+      favorites: Array.from(state.favorites), cooked: Array.from(state.cooked),
+      cookedAt: state.cookedAt, history: state.history,
+      custom: CUSTOM_ING,
+      week: state.week ? state.week.days : null
+    }));
+  } catch(e) {}
+}
+function load(){
+  if (!storageOK) return;
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (d.lang === "en" || d.lang === "id") LANG = d.lang;
+    seenHelp = !!d.seenHelp;
+    if (d.custom) Object.keys(d.custom).forEach(function(k){ CUSTOM_ING[k] = d.custom[k]; });
+    state.selected = new Set(d.selected || []);
+    state.priority = new Set(d.priority || []);
+    if (d.portions) state.portions = Math.min(6, Math.max(1, d.portions));
+    if (typeof d.spice === "number") state.spice = d.spice;
+    if (typeof d.maxTime === "number") state.maxTime = d.maxTime;
+    state.avoid = new Set(d.avoid || []);
+    state.modes = new Set(d.modes || []);
+    state.favorites = new Set((d.favorites || []).filter(function(id){ return RECIPE[id]; }));
+    state.cooked = new Set((d.cooked || []).filter(function(id){ return RECIPE[id]; }));
+    state.cookedAt = d.cookedAt || {};
+    state.history = (d.history || []).filter(function(h){
+      return h && RECIPE[h.today] && RECIPE[h.tomorrow];
+    });
+    if (d.week && d.week.length === 7 && d.week.every(function(id){ return RECIPE[id]; })){
+      state.week = { days: d.week, snapshot: null };
+    }
+  } catch(e) {}
+}
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function fmtQty(q){
+  var v = Math.round(q * 10) / 10;
+  if (v === Math.floor(v)) return String(v);
+  return String(v).replace(".5","½").replace("0½","½");
+}
+function ingLine(item){
+  var scale = state.portions / 2;
+  var unit = LANG === "id" ? item[2] : item[3];
+  return fmtQty(item[1] * scale) + " " + unit + " " + ingName(item[0]).toLowerCase();
+}
+function recipeParts(r){
+  var have = [], need = [], coreTotal = 0, coreHave = 0;
+  r.ing.forEach(function(item){
+    if (item[4] === 1) coreTotal++;
+    if (state.selected.has(item[0])){ have.push(item); if (item[4] === 1) coreHave++; }
+    else if (item[4] === 1) need.push(item);
+  });
+  return { have: have, need: need, match: coreTotal ? Math.round(coreHave / coreTotal * 100) : 0 };
+}
+var AVOID_MAP = {
+  seafood: ["ikan","udang","terasi"],
+  meat: ["daging"],
+  vegetarian: ["ayam","daging","ikan","udang","sosis","bakso","terasi"]
+};
+function recipeAllowed(r){
+  var banned = new Set();
+  state.avoid.forEach(function(a){ (AVOID_MAP[a] || []).forEach(function(x){ banned.add(x); }); });
+  return !r.ing.some(function(item){ return item[4] === 1 && banned.has(item[0]); });
+}
+function scoreRecipe(r, jitter){
+  var coreHave = 0, coreMiss = 0, optHave = 0, optMiss = 0;
+  r.ing.forEach(function(item){
+    var has = state.selected.has(item[0]);
+    if (item[4] === 1){ if (has) coreHave++; else coreMiss++; }
+    else { if (has) optHave++; else optMiss++; }
+  });
+  var ratio = (coreHave + coreMiss) ? coreHave / (coreHave + coreMiss) : 0;
+  var s = coreHave * 4 - coreMiss * 2.5 + optHave * 1 - optMiss * 0.2 + ratio * 6;
+  /* bahan "pakai dulu" diprioritaskan kuat */
+  r.ing.forEach(function(item){
+    if (state.priority.has(item[0])) s += item[4] === 1 ? 7 : 3;
+  });
+  var effSpice = state.modes.has("anak") ? 0 : state.spice;
+  if (effSpice === 0) s += r.spice === 0 ? 2 : (r.spice === 1 ? -2 : -6);
+  else if (effSpice === 1) s += r.spice === 1 ? 1.5 : (r.spice === 0 ? 0.5 : 0);
+  else s += r.spice === 2 ? 3 : (r.spice === 1 ? 1 : -1);
+  if (state.maxTime && r.time <= state.maxTime) s += 2;
+  if (state.modes.has("hemat")){
+    if (r.tags.indexOf("hemat") >= 0) s += 4;
+    if (r.ing.some(function(i){ return i[4] === 1 && (i[0] === "daging" || i[0] === "udang"); })) s -= 5;
+    s -= coreMiss * 1.5; /* makin sedikit yang harus dibeli, makin hemat */
+  }
+  if (state.modes.has("anak")){
+    if (r.ing.some(function(i){ return i[4] === 1 && ["telur","ayam","sosis","kentang","jagung"].indexOf(i[0]) >= 0; })) s += 2.5;
+    if (r.spice > 0) s -= 8;
+  }
+  /* hindari menu yang baru saja dimasak */
+  if (state.cookedAt[r.id]){
+    var daysAgo = (Date.now() - state.cookedAt[r.id]) / 86400000;
+    if (daysAgo < 3) s -= 9;
+    else if (daysAgo < 7) s -= 4;
+  } else if (state.cooked.has(r.id)) s -= 2;
+  return s + (jitter ? Math.random() * 1.2 : 0);
+}
+function rankRecipes(jitter){
+  var pool = RECIPES.filter(recipeAllowed);
+  if (state.maxTime){
+    var quick = pool.filter(function(r){ return r.time <= state.maxTime; });
+    if (quick.length >= 2) pool = quick;
+  }
+  if (state.modes.has("anak")){
+    var mild = pool.filter(function(r){ return r.spice === 0; });
+    if (mild.length >= 7) pool = mild;
+  }
+  return pool.map(function(r){ return { id: r.id, score: scoreRecipe(r, jitter) }; })
+    .sort(function(a,b){ return b.score - a.score; })
+    .map(function(x){ return x.id; });
+}
+function stateKey(){
+  return Array.from(state.selected).sort().join(",") + "|" + Array.from(state.priority).sort().join(",") +
+    "|" + state.spice + "|" + state.maxTime + "|" + Array.from(state.avoid).sort().join(",") +
+    "|" + Array.from(state.modes).sort().join(",");
+}
+function generatePlan(){
+  if (state.selected.size < 2){
+    toast(t("toastPickFirst"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  var ranked = rankRecipes(true);
+  var todayId = ranked[0];
+  var tomorrowId = ranked.find(function(id){ return id !== todayId && RECIPE[id].main !== RECIPE[todayId].main; }) || ranked[1];
+  var entry = { id: Date.now(), ts: Date.now(), today: todayId, tomorrow: tomorrowId,
+                ingredients: Array.from(state.selected), portions: state.portions };
+  state.history.unshift(entry);
+  state.history = state.history.slice(0, 30);
+  state.plan = { today: todayId, tomorrow: tomorrowId, ranked: ranked, snapshot: stateKey(), historyId: entry.id };
+  state.bought.clear();
+  renderPlan(); renderCollection(); renderStats(); save();
+  toast(t("toastPlan"));
+  $("planSection").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function swapMenu(day){
+  if (!state.plan) return;
+  var other = day === "today" ? state.plan.tomorrow : state.plan.today;
+  var candidates = state.plan.ranked.filter(function(id){ return id !== other; });
+  var idx = candidates.indexOf(state.plan[day]);
+  var next = candidates[(idx + 1) % candidates.length];
+  state.plan[day] = next;
+  state.bought.clear();
+  var entry = state.history.find(function(h){ return h.id === state.plan.historyId; });
+  if (entry) entry[day] = next;
+  renderPlan(); renderCollection(); save();
+  toast(t("toastSwapped") + ": " + RECIPE[next].name[L()]);
+}
+
+function generateWeek(){
+  if (state.selected.size < 2){
+    toast(t("toastPickFirst"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  var ranked = rankRecipes(true);
+  var days = [], usedMain = {};
+  /* putaran 1: menu terbaik, bahan utama tidak berurutan sama */
+  ranked.forEach(function(id){
+    if (days.length >= 7) return;
+    var main = RECIPE[id].main;
+    if (days.length && RECIPE[days[days.length - 1]].main === main) return;
+    if ((usedMain[main] || 0) >= 2) return;
+    days.push(id); usedMain[main] = (usedMain[main] || 0) + 1;
+  });
+  /* putaran 2: lengkapi bila belum 7, tetap tanpa mengulang menu */
+  ranked.forEach(function(id){
+    if (days.length >= 7 || days.indexOf(id) >= 0) return;
+    days.push(id);
+  });
+  var entry = { id: Date.now(), ts: Date.now(), today: days[0], tomorrow: days[1], days: days.slice(),
+                ingredients: Array.from(state.selected), portions: state.portions };
+  state.history.unshift(entry);
+  state.history = state.history.slice(0, 30);
+  state.week = { days: days, ranked: ranked, snapshot: stateKey(), historyId: entry.id };
+  state.weekBought.clear();
+  renderWeek(); renderCollection(); renderStats(); save();
+  toast(t("toastWeek"));
+  $("weekArea").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function swapWeekDay(index){
+  if (!state.week) return;
+  var ranked = state.week.ranked && state.week.ranked.length ? state.week.ranked : rankRecipes(false);
+  var current = state.week.days[index];
+  var start = ranked.indexOf(current);
+  for (var i = 1; i <= ranked.length; i++){
+    var cand = ranked[(start + i) % ranked.length];
+    if (state.week.days.indexOf(cand) < 0){
+      state.week.days[index] = cand;
+      state.weekBought.clear();
+      var entry = state.history.find(function(h){ return h.id === state.week.historyId; });
+      if (entry && entry.days){ entry.days[index] = cand; entry.today = entry.days[0]; entry.tomorrow = entry.days[1]; }
+      renderWeek(); renderCollection(); save();
+      toast(t("toastSwapped") + ": " + RECIPE[cand].name[L()]);
+      return;
+    }
+  }
+}
+function nutrition(r){
+  var protein = 0, veg = 0, carb = 0;
+  r.ing.forEach(function(item){
+    if (item[4] !== 1) return;
+    var cat = ING[item[0]] ? ING[item[0]].cat : "";
+    if (cat === "protein") protein++;
+    else if (cat === "sayur"){
+      if (["kentang","ubi","singkong","jagung"].indexOf(item[0]) >= 0) carb++;
+      else veg++;
+    }
+    else if (cat === "pokok") carb++;
+  });
+  var label;
+  if (protein >= 1 && veg >= 1 && carb >= 1) label = t("nutriBalanced");
+  else if (veg === 0 && protein >= 1) label = t("nutriLessVeg");
+  else if (protein === 0) label = t("nutriLessProtein");
+  else label = t("nutriLight");
+  return { protein: protein, veg: veg, carb: carb, label: label };
+}
+function nutritionHtml(r){
+  var n = nutrition(r);
+  function bar(label, count, color){
+    var pct = Math.min(100, count * 40);
+    return '<div class="nutri-row"><span>' + esc(label) + '</span><span class="nutri-bar"><i style="width:' +
+      pct + "%;background:" + color + '"></i></span></div>';
+  }
+  return '<div class="nutri"><h4>' + esc(t("nutriTitle")) + "</h4>" +
+    bar(t("nutriProtein"), n.protein, "linear-gradient(90deg,#ff5fa2,#ff7a59)") +
+    bar(t("nutriVeg"), n.veg, "linear-gradient(90deg,#00c896,#7ee787)") +
+    bar(t("nutriCarb"), n.carb, "linear-gradient(90deg,#ffb020,#ff9a3d)") +
+    '<p class="nutri-label">' + esc(n.label) + "</p>" +
+    '<p class="sub" style="color:var(--muted);font-size:12px;font-weight:600;margin-top:3px">' + esc(t("nutriNote")) + "</p></div>";
+}
+
+/* ---------- rendering ---------- */
+function applyI18n(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  $("langId").setAttribute("aria-pressed", LANG === "id" ? "true" : "false");
+  $("langEn").setAttribute("aria-pressed", LANG === "en" ? "true" : "false");
+}
+function renderIngredients(){
+  var html = "";
+  CATS.forEach(function(cat){
+    var items = INGREDIENTS.filter(function(x){
+      return x[1] === cat[0];
+    });
+    if (!items.length) return;
+    html += '<div class="cat-title">' + esc(cat[1][L()]) + '</div><div class="chips">';
+    items.forEach(function(x){
+      var on = state.selected.has(x[0]);
+      var prio = state.priority.has(x[0]);
+      html += '<button type="button" class="chip' + (prio ? " prio" : "") + '" data-ing="' + x[0] + '" aria-pressed="' + on + '">' +
+        (prio ? "⏰ " : (on ? "✓ " : "")) + esc(x[2][L()]) + "</button>";
+    });
+    html += "</div>";
+  });
+  var customIds = Object.keys(CUSTOM_ING);
+  if (customIds.length){
+    html += '<div class="cat-title">' + esc(t("customCat")) + '</div><div class="chips">';
+    customIds.forEach(function(id){
+      var on = state.selected.has(id);
+      var prio = state.priority.has(id);
+      html += '<span class="chip-wrap' + (on ? " on" : "") + '">' +
+        '<button type="button" class="chip' + (prio ? " prio" : "") + '" data-ing="' + esc(id) + '" aria-pressed="' + on + '">' +
+        (prio ? "⏰ " : (on ? "✓ " : "")) + esc(CUSTOM_ING[id]) + "</button>" +
+        '<button type="button" class="chip-x" data-remove-custom="' + esc(id) + '" aria-label="' +
+        esc(t("customRemove")) + " " + esc(CUSTOM_ING[id]) + '">×</button></span>';
+    });
+    html += "</div>";
+  }
+  $("ingredientGroups").innerHTML = html || '<p class="hint">' + esc(t("noResults")) + "</p>";
+  var n = state.selected.size;
+  $("selectedCount").textContent = n + " " + t("ingredients");
+  $("selectedLine").innerHTML = n
+    ? "<b>" + esc(t("selectedPrefix")) + "</b> " + Array.from(state.selected).map(ingName).map(esc).join(", ") +
+      (state.priority.size
+        ? "<br><b>⏰ " + esc(t("prioList")) + "</b> " + Array.from(state.priority).map(ingName).map(esc).join(", ")
+        : "")
+    : esc(t("selectedNone"));
+  $("prioToggle").setAttribute("aria-pressed", state.prioMode ? "true" : "false");
+  $("prioHint").textContent = state.prioMode ? t("prioOn") : t("prioHint");
+  $("bottomInfo").textContent = n ? n + " " + t("ingredients") + " " + t("bottomReady") : t("bottomPick");
+  $("bottomSub").textContent = n ? t("bottomTap") : t("bottomThen");
+}
+function renderPrefs(){
+  $("portionOut").textContent = state.portions + " " + t("portionUnit");
+  document.querySelectorAll("#spiceSeg [data-spice]").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.getAttribute("data-spice")) === state.spice ? "true" : "false");
+  });
+  document.querySelectorAll("#timeSeg [data-time]").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.getAttribute("data-time")) === state.maxTime ? "true" : "false");
+  });
+  document.querySelectorAll("#avoidSeg [data-avoid]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.avoid.has(b.getAttribute("data-avoid")) ? "true" : "false");
+  });
+  document.querySelectorAll("#modeSeg [data-mode]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.modes.has(b.getAttribute("data-mode")) ? "true" : "false");
+  });
+}
+function renderStats(){
+  $("statPlans").textContent = state.history.length;
+  $("statFavs").textContent = state.favorites.size;
+  $("statCooked").textContent = state.cooked.size;
+}
+function dateLabel(offset){
+  var d = new Date(); d.setDate(d.getDate() + offset);
+  return d.toLocaleDateString(LANG === "id" ? "id-ID" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+function spiceLabel(n){ return [t("spice0"), t("spice1"), LANG === "id" ? "Pedas" : "Hot"][n]; }
+function tagLabel(tag){ return t("tag" + tag.charAt(0).toUpperCase() + tag.slice(1)); }
+
+function recipeCard(r, day){
+  var parts = recipeParts(r);
+  var offset = day === "today" ? 0 : 1;
+  var haveHtml = parts.have.length
+    ? parts.have.map(function(i){ return '<li><span class="mark">✓</span><span>' + esc(ingLine(i)) + "</span></li>"; }).join("")
+    : "<li>—</li>";
+  var needHtml = parts.need.length
+    ? parts.need.map(function(i){ return '<li><span class="mark">+</span><span>' + esc(ingLine(i)) + "</span></li>"; }).join("")
+    : "<li>" + esc(t("needNone")) + "</li>";
+  var note = "";
+  if ((state.spice === 0 || state.modes.has("anak")) && r.spice > 0) note = t("spiceNote0");
+  if (state.spice === 2 && r.spice < 2) note = t("spiceNote2");
+  var fav = state.favorites.has(r.id), done = state.cooked.has(r.id);
+  return '<article class="recipe">' +
+    '<div class="recipe-head" style="background:linear-gradient(135deg,' + r.grad[0] + "," + r.grad[1] + ')">' +
+      '<div class="day-label">' + esc(t(day)) + " • " + esc(dateLabel(offset)) + "</div>" +
+      "<h3>" + esc(r.name[L()]) + "</h3>" +
+      '<p class="recipe-desc">' + esc(r.desc[L()]) + "</p>" +
+      '<div class="meta-row"><span class="meta">⏱ ' + r.time + " " + esc(t("minutes")) + '</span>' +
+      '<span class="meta">' + esc(spiceLabel(r.spice)) + "</span>" +
+      r.tags.map(function(tag){ return '<span class="meta">' + esc(tagLabel(tag)) + "</span>"; }).join("") +
+      "</div></div>" +
+    '<div class="recipe-body">' +
+      '<div><div class="match-bar"><i style="width:' + parts.match + '%"></i></div>' +
+      '<p class="match-text" style="margin-top:7px">' + parts.match + "% " + esc(t("match")) + " • " + state.portions + " " + esc(t("portionUnit")) + "</p></div>" +
+      '<div class="ing-group have"><h4>' + esc(t("haveTitle")) + '</h4><ul class="ing-list">' + haveHtml + "</ul></div>" +
+      '<div class="ing-group need"><h4>' + esc(t("needTitle")) + '</h4><ul class="ing-list">' + needHtml + "</ul></div>" +
+      nutritionHtml(r) +
+      '<div class="tip">' + esc(r.tip[L()]) + (note ? "<br><b>" + esc(note) + "</b>" : "") + "</div>" +
+      '<div class="recipe-actions">' +
+        '<button type="button" class="btn small primary" data-action="cook" data-day="' + day + '" data-id="' + r.id + '">' + esc(t("cookNow")) + "</button>" +
+        '<button type="button" class="btn small" data-action="swap" data-day="' + day + '" data-id="' + r.id + '">' + esc(t("swap")) + "</button>" +
+        '<button type="button" class="btn small" data-action="fav" data-id="' + r.id + '" aria-pressed="' + fav + '">' + (fav ? "♥ " : "♡ ") + esc(fav ? t("unfav") : t("fav")) + "</button>" +
+        '<button type="button" class="btn small" data-action="copy" data-id="' + r.id + '">' + esc(t("copy")) + "</button>" +
+        '<button type="button" class="btn small" data-action="share" data-id="' + r.id + '">' + esc(t("share")) + "</button>" +
+        '<button type="button" class="btn small" data-action="cooked" data-id="' + r.id + '" aria-pressed="' + done + '">' + esc(done ? t("cookedDone") : t("cookedBtn")) + "</button>" +
+      "</div></div></article>";
+}
+function shoppingItems(){
+  if (!state.plan) return [];
+  var map = new Map();
+  [state.plan.today, state.plan.tomorrow].forEach(function(id){
+    recipeParts(RECIPE[id]).need.forEach(function(item){
+      if (!map.has(item[0])) map.set(item[0], { id: item[0], qty: 0, unitId: item[2], unitEn: item[3] });
+      map.get(item[0]).qty += item[1];
+    });
+  });
+  return Array.from(map.values());
+}
+function renderPlan(){
+  var stale = state.plan && state.plan.snapshot !== stateKey();
+  $("staleBox").innerHTML = stale ? '<div class="stale">' + esc(t("stale")) + "</div>" : "";
+  if (!state.plan){
+    $("planArea").innerHTML = '<div class="empty"><span class="big">' + esc(t("emptyTitle")) + "</span>" + esc(t("emptyBody")) + "</div>";
+    $("shoppingArea").innerHTML = "";
+    return;
+  }
+  $("planArea").innerHTML = '<div class="plan-grid">' +
+    recipeCard(RECIPE[state.plan.today], "today") +
+    recipeCard(RECIPE[state.plan.tomorrow], "tomorrow") + "</div>";
+  var items = shoppingItems();
+  var scale = state.portions / 2;
+  var shopHtml = '<div class="list-item" style="margin-top:16px"><b>' + esc(t("shopTitle")) + "</b>" +
+    '<p class="sub">' + esc(t("shopHint")) + "</p>";
+  if (!items.length) shopHtml += '<p class="sub" style="margin-top:10px">' + esc(t("shopEmpty")) + "</p>";
+  items.forEach(function(it){
+    var bought = state.bought.has(it.id);
+    var unit = LANG === "id" ? it.unitId : it.unitEn;
+    shopHtml += '<button type="button" class="shop-item" data-shop="' + it.id + '" aria-pressed="' + bought + '">' +
+      '<span class="box">' + (bought ? "✓" : "") + "</span><span>" +
+      esc(fmtQty(it.qty * scale) + " " + unit + " " + ingName(it.id).toLowerCase()) + "</span></button>";
+  });
+  if (items.length) shopHtml += '<div class="btn-row"><button type="button" class="btn small" id="copyShopBtn">' + esc(t("copyShop")) + "</button></div>";
+  shopHtml += "</div>";
+  $("shoppingArea").innerHTML = shopHtml;
+  var copyBtn = $("copyShopBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    var lines = items.map(function(it){
+      var unit = LANG === "id" ? it.unitId : it.unitEn;
+      return "- " + fmtQty(it.qty * scale) + " " + unit + " " + ingName(it.id).toLowerCase();
+    });
+    copyText(t("shopTitle") + " — " + t("titleA") + " " + t("titleB") + "\n" + lines.join("\n"));
+  });
+}
+function weekShoppingItems(){
+  if (!state.week) return [];
+  var map = new Map();
+  state.week.days.forEach(function(id){
+    recipeParts(RECIPE[id]).need.forEach(function(item){
+      if (!map.has(item[0])) map.set(item[0], { id: item[0], qty: 0, unitId: item[2], unitEn: item[3] });
+      map.get(item[0]).qty += item[1];
+    });
+  });
+  return Array.from(map.values());
+}
+function renderWeek(){
+  var area = $("weekArea");
+  if (!state.week){ area.innerHTML = ""; return; }
+  var stale = state.week.snapshot && state.week.snapshot !== stateKey();
+  var html = '<div class="list-item" style="margin-top:18px;background:transparent;border:0;padding:0">' +
+    "<b style=\"font-size:22px\">" + esc(t("weekTitle")) + "</b>" +
+    '<p class="sub">' + esc(t("weekHint")) + "</p></div>";
+  if (stale) html += '<div class="stale">' + esc(t("stale")) + "</div>";
+  html += '<div class="week-grid">';
+  state.week.days.forEach(function(id, i){
+    var r = RECIPE[id];
+    var parts = recipeParts(r);
+    var n = nutrition(r);
+    var fav = state.favorites.has(r.id), done = state.cooked.has(r.id);
+    html += '<article class="week-card">' +
+      '<div class="week-head" style="background:linear-gradient(135deg,' + r.grad[0] + "," + r.grad[1] + ')">' +
+        '<div class="day-label">' + esc(t("dayN")) + " " + (i + 1) + " • " + esc(dateLabel(i)) + "</div>" +
+        "<h3>" + esc(r.name[L()]) + "</h3></div>" +
+      '<div class="week-body">' +
+        '<p class="sub">' + esc(r.desc[L()]) + "</p>" +
+        '<p class="sub">⏱ ' + r.time + " " + esc(t("minutes")) + " • " + esc(spiceLabel(r.spice)) +
+          " • " + parts.match + "% " + esc(t("match")) + "</p>" +
+        '<p class="sub"><b>' + esc(n.label) + "</b></p>" +
+        '<div class="recipe-actions">' +
+          '<button type="button" class="btn small primary" data-action="cook" data-day="today" data-id="' + r.id + '">' + esc(t("cookNow")) + "</button>" +
+          '<button type="button" class="btn small" data-wswap="' + i + '">' + esc(t("swap")) + "</button>" +
+          '<button type="button" class="btn small" data-action="fav" data-id="' + r.id + '" aria-pressed="' + fav + '">' + (fav ? "♥ " : "♡ ") + esc(fav ? t("unfav") : t("fav")) + "</button>" +
+          '<button type="button" class="btn small" data-action="cooked" data-id="' + r.id + '" aria-pressed="' + done + '">' + esc(done ? t("cookedDone") : t("cookedBtn")) + "</button>" +
+        "</div></div></article>";
+  });
+  html += "</div>";
+  var items = weekShoppingItems();
+  var scale = state.portions / 2;
+  html += '<div class="list-item" style="margin-top:16px"><b>' + esc(t("weekShopTitle")) + "</b>" +
+    '<p class="sub">' + esc(t("weekShopHint")) + "</p>";
+  if (!items.length) html += '<p class="sub" style="margin-top:10px">' + esc(t("shopEmpty")) + "</p>";
+  items.forEach(function(it){
+    var bought = state.weekBought.has(it.id);
+    var unit = LANG === "id" ? it.unitId : it.unitEn;
+    html += '<button type="button" class="shop-item" data-wshop="' + it.id + '" aria-pressed="' + bought + '">' +
+      '<span class="box">' + (bought ? "✓" : "") + "</span><span>" +
+      esc(fmtQty(it.qty * scale) + " " + unit + " " + ingName(it.id).toLowerCase()) + "</span></button>";
+  });
+  if (items.length) html += '<div class="btn-row"><button type="button" class="btn small" id="copyWeekShopBtn">' + esc(t("copyWa")) + "</button></div>";
+  html += "</div>";
+  area.innerHTML = html;
+  var copyBtn = $("copyWeekShopBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    var lines = items.map(function(it){
+      var unit = LANG === "id" ? it.unitId : it.unitEn;
+      var mark = state.weekBought.has(it.id) ? "✅" : "⬜";
+      return mark + " " + fmtQty(it.qty * scale) + " " + unit + " " + ingName(it.id).toLowerCase();
+    });
+    var menuLines = state.week.days.map(function(id, i){
+      return t("dayN") + " " + (i + 1) + ": " + RECIPE[id].name[L()];
+    });
+    copyText("*" + t("weekTitle") + " — " + t("titleA") + " " + t("titleB") + "*\n" +
+      menuLines.join("\n") + "\n\n*" + t("weekShopTitle") + "*\n" + lines.join("\n"));
+  });
+}
+function renderCollection(){
+  $("tabHistory").setAttribute("aria-pressed", state.collTab === "history" ? "true" : "false");
+  $("tabFavs").setAttribute("aria-pressed", state.collTab === "favs" ? "true" : "false");
+  $("tabCooked").setAttribute("aria-pressed", state.collTab === "cooked" ? "true" : "false");
+  var q = $("collSearch").value.trim().toLowerCase();
+  var html = "";
+  if (state.collTab === "history"){
+    var rows = state.history.filter(function(h){
+      if (!q) return true;
+      var ids = h.days && h.days.length ? h.days : [h.today, h.tomorrow];
+      var names = ids.map(function(id){ return RECIPE[id].name[0] + " " + RECIPE[id].name[1]; }).join(" ").toLowerCase();
+      return names.indexOf(q) >= 0;
+    });
+    if (!state.history.length) html = '<p class="hint" style="margin-top:12px">' + esc(t("histEmpty")) + "</p>";
+    else if (!rows.length) html = '<p class="hint" style="margin-top:12px">' + esc(t("noResults")) + "</p>";
+    rows.forEach(function(h){
+      var d = new Date(h.ts).toLocaleDateString(LANG === "id" ? "id-ID" : "en-GB",
+        { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      var title = h.days && h.days.length === 7
+        ? esc(t("weekTitle")) + ": " + h.days.map(function(id){ return esc(RECIPE[id].name[L()]); }).join(" • ")
+        : esc(RECIPE[h.today].name[L()]) + " → " + esc(RECIPE[h.tomorrow].name[L()]);
+      html += '<div class="list-item"><b>' + title + "</b>" +
+        '<p class="sub">' + esc(d) + " • " + h.portions + " " + esc(t("portionUnit")) + "<br>" +
+        esc(h.ingredients.map(ingName).join(", ")) + "</p>" +
+        '<div class="btn-row">' +
+        '<button type="button" class="btn small" data-haction="view" data-hid="' + h.id + '">' + esc(t("view")) + "</button>" +
+        '<button type="button" class="btn small" data-haction="reuse" data-hid="' + h.id + '">' + esc(t("reuse")) + "</button>" +
+        '<button type="button" class="btn small warn" data-haction="remove" data-hid="' + h.id + '">' + esc(t("remove")) + "</button>" +
+        "</div></div>";
+    });
+  } else if (state.collTab === "favs") {
+    var favs = Array.from(state.favorites).map(function(id){ return RECIPE[id]; }).filter(function(r){
+      return r && (!q || (r.name[0] + " " + r.name[1]).toLowerCase().indexOf(q) >= 0);
+    });
+    if (!state.favorites.size) html = '<p class="hint" style="margin-top:12px">' + esc(t("favEmpty")) + "</p>";
+    else if (!favs.length) html = '<p class="hint" style="margin-top:12px">' + esc(t("noResults")) + "</p>";
+    favs.forEach(function(r){
+      html += '<div class="list-item"><b>' + esc(r.name[L()]) + "</b>" +
+        '<p class="sub">' + esc(r.desc[L()]) + " • ⏱ " + r.time + " " + esc(t("minutes")) + "</p>" +
+        '<div class="btn-row">' +
+        '<button type="button" class="btn small primary" data-action="cook" data-day="today" data-id="' + r.id + '">' + esc(t("cookNow")) + "</button>" +
+        '<button type="button" class="btn small" data-action="copy" data-id="' + r.id + '">' + esc(t("copy")) + "</button>" +
+        '<button type="button" class="btn small warn" data-action="fav" data-id="' + r.id + '">' + esc(t("remove")) + "</button>" +
+        "</div></div>";
+    });
+  } else {
+    var cookedList = Array.from(state.cooked).map(function(id){ return RECIPE[id]; }).filter(function(r){
+      return r && (!q || (r.name[0] + " " + r.name[1]).toLowerCase().indexOf(q) >= 0);
+    }).sort(function(a, b){ return (state.cookedAt[b.id] || 0) - (state.cookedAt[a.id] || 0); });
+    if (!state.cooked.size) html = '<p class="hint" style="margin-top:12px">' + esc(t("cookedEmpty")) + "</p>";
+    else if (!cookedList.length) html = '<p class="hint" style="margin-top:12px">' + esc(t("noResults")) + "</p>";
+    cookedList.forEach(function(r){
+      var when = state.cookedAt[r.id]
+        ? new Date(state.cookedAt[r.id]).toLocaleDateString(LANG === "id" ? "id-ID" : "en-GB",
+            { weekday: "short", day: "numeric", month: "short" })
+        : "";
+      html += '<div class="list-item"><b>' + esc(r.name[L()]) + "</b>" +
+        '<p class="sub">' + esc(r.desc[L()]) + (when ? " • " + esc(when) : "") + "</p>" +
+        '<div class="btn-row">' +
+        '<button type="button" class="btn small primary" data-action="cook" data-day="today" data-id="' + r.id + '">' + esc(t("cookNow")) + "</button>" +
+        '<button type="button" class="btn small" data-action="copy" data-id="' + r.id + '">' + esc(t("copy")) + "</button>" +
+        '<button type="button" class="btn small warn" data-action="cooked" data-id="' + r.id + '">' + esc(t("uncook")) + "</button>" +
+        "</div></div>";
+    });
+  }
+  $("collectionArea").innerHTML = html;
+}
+function renderAll(){
+  applyI18n(); renderIngredients(); renderPrefs(); renderPlan(); renderWeek(); renderCollection(); renderStats();
+  save();
+}
+
+/* ---------- copy / share ---------- */
+function copyText(text){
+  function done(){ toast(t("toastCopied")); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e) { toast(text.slice(0, 80)); }
+    document.body.removeChild(ta);
+  }
+}
+function recipeText(r){
+  var lines = [r.name[L()] + " (" + r.time + " " + t("minutes") + ", " + state.portions + " " + t("portionUnit") + ")", "", t("haveTitle") + " / " + t("needTitle") + ":"];
+  r.ing.forEach(function(item){
+    lines.push((state.selected.has(item[0]) ? "✓ " : "+ ") + ingLine(item));
+  });
+  lines.push("");
+  r.steps.forEach(function(s, i){ lines.push((i + 1) + ". " + s[L()]); });
+  lines.push("", r.tip[L()]);
+  return lines.join("\n");
+}
+function shareRecipe(r){
+  var text = recipeText(r);
+  if (navigator.share){
+    navigator.share({ title: r.name[L()], text: text }).then(function(){ toast(t("toastShared")); },
+      function(err){ if (!err || err.name !== "AbortError") copyText(text); });
+  } else copyText(text);
+}
+
+/* ---------- cooking mode + timer ---------- */
+var cook = { id: null, day: "today", step: 0 };
+var timer = { left: 0, running: false, handle: null };
+function timerRender(){
+  var m = Math.floor(timer.left / 60), s = timer.left % 60;
+  $("timerDisplay").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  $("timerToggle").textContent = timer.running ? t("timerPause") : t("timerStart");
+}
+function timerStop(){ timer.running = false; clearInterval(timer.handle); timerRender(); }
+function beep(){
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.35, 0.7].forEach(function(delay){
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.frequency.value = 880; osc.connect(gain); gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.28);
+      osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + 0.3);
+    });
+  } catch(e) {}
+}
+function timerStart(){
+  if (timer.left <= 0) timer.left = 180;
+  timer.running = true; timerRender();
+  clearInterval(timer.handle);
+  timer.handle = setInterval(function(){
+    timer.left--;
+    if (timer.left <= 0){ timer.left = 0; timerStop(); beep(); toast(t("toastTimerDone")); }
+    else timerRender();
+  }, 1000);
+}
+function openCook(id, day){
+  cook = { id: id, day: day || "today", step: 0 };
+  timer.left = 0; timerStop();
+  renderCook();
+  $("cookModal").classList.add("open");
+}
+function renderCook(){
+  var r = RECIPE[cook.id]; if (!r) return;
+  var parts = recipeParts(r);
+  $("cookDay").textContent = t(cook.day) + " • " + dateLabel(cook.day === "today" ? 0 : 1);
+  $("cookTitle").textContent = r.name[L()];
+  $("cookMeta").textContent = "⏱ " + r.time + " " + t("minutes") + " • " + state.portions + " " + t("portionUnit") + " • " + spiceLabel(r.spice);
+  var items = parts.have.map(function(i){ return '<li><span class="mark">✓</span><span>' + esc(ingLine(i)) + "</span></li>"; }).join("") +
+    parts.need.map(function(i){ return '<li><span class="mark">+</span><span>' + esc(ingLine(i)) + "</span></li>"; }).join("");
+  $("cookIngredients").innerHTML = '<div class="ing-group" style="margin-top:14px"><ul class="ing-list">' + items + "</ul></div>";
+  $("cookProgress").style.width = ((cook.step + 1) / r.steps.length * 100) + "%";
+  $("cookStepLabel").textContent = t("stepOf") + " " + (cook.step + 1) + " " + t("of") + " " + r.steps.length;
+  $("cookStepText").textContent = r.steps[cook.step][L()];
+  var stepMins = stepMinutes(r.steps[cook.step][L()]);
+  var stBtn = $("stepTimerBtn");
+  if (stepMins){
+    stBtn.classList.remove("hidden");
+    stBtn.textContent = t("stepTimer") + " (" + stepMins + " " + t("minutes") + ")";
+    stBtn.setAttribute("data-step-mins", stepMins);
+  } else stBtn.classList.add("hidden");
+  $("listenBtn").textContent = t("listenStep");
+  $("cookPrev").disabled = cook.step === 0;
+  $("cookPrev").style.opacity = cook.step === 0 ? "0.45" : "1";
+  $("cookNext").textContent = cook.step === r.steps.length - 1 ? t("finishCook") : t("nextStep");
+  timerRender();
+}
+function closeCook(){
+  $("cookModal").classList.remove("open"); timerStop();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+function stepMinutes(text){
+  var m = String(text).match(/(\d+)\s*(?:–|-|sampai|to)?\s*(\d+)?\s*(menit|minutes?|min)\b/i);
+  if (!m) return 0;
+  return Number(m[2] || m[1]);
+}
+function speakStep(){
+  var r = RECIPE[cook.id]; if (!r) return;
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+    toast(t("toastNoVoice"));
+    return;
+  }
+  if (speechSynthesis.speaking){
+    speechSynthesis.cancel();
+    $("listenBtn").textContent = t("listenStep");
+    return;
+  }
+  var utter = new SpeechSynthesisUtterance(
+    t("stepOf") + " " + (cook.step + 1) + ". " + r.steps[cook.step][L()]);
+  utter.lang = LANG === "id" ? "id-ID" : "en-US";
+  utter.rate = 0.95;
+  utter.onend = utter.onerror = function(){ $("listenBtn").textContent = t("listenStep"); };
+  $("listenBtn").textContent = t("listenStop");
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+/* ---------- presets & quick actions ---------- */
+var PRESETS = {
+  hemat: { ing: ["telur","tempe","tahu","kangkung","wortel","cabai","bawangmerah","bawangputih","beras","kecap"], spice: 1, maxTime: 0 },
+  sehat: { ing: ["ayam","bayam","wortel","brokoli","jagung","tomat","bawangputih","jeruknipis","beras"], spice: 0, maxTime: 0 },
+  satset: { ing: ["telur","mie","sawi","wortel","daunbawang","bawangputih","kecap","sosis"], spice: 1, maxTime: 15 }
+};
+function applyPreset(key){
+  var p = PRESETS[key]; if (!p) return;
+  state.selected = new Set(p.ing); state.spice = p.spice; state.maxTime = p.maxTime;
+  state.priority.clear();
+  renderIngredients(); renderPrefs(); renderPlan(); renderWeek(); save();
+  toast(t("toastPreset"));
+}
+function pickRandom(arr, n){
+  var copy = arr.slice(), out = [];
+  while (out.length < n && copy.length) out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+  return out;
+}
+
+/* ---------- events ---------- */
+$("langId").addEventListener("click", function(){ LANG = "id"; renderAll(); if (cook.id) renderCook(); });
+$("langEn").addEventListener("click", function(){ LANG = "en"; renderAll(); if (cook.id) renderCook(); });
+$("ingredientGroups").addEventListener("click", function(e){
+  var rm = e.target.closest("[data-remove-custom]");
+  if (rm){
+    var rid = rm.getAttribute("data-remove-custom");
+    delete CUSTOM_ING[rid]; state.selected.delete(rid); state.priority.delete(rid);
+    renderIngredients(); renderPlan(); renderWeek(); save();
+    return;
+  }
+  var btn = e.target.closest("[data-ing]"); if (!btn) return;
+  var id = btn.getAttribute("data-ing");
+  if (state.prioMode){
+    if (state.priority.has(id)) state.priority.delete(id);
+    else { state.priority.add(id); state.selected.add(id); }
+  } else if (state.selected.has(id)){
+    state.selected.delete(id); state.priority.delete(id);
+  } else state.selected.add(id);
+  renderIngredients(); renderPlan(); renderWeek(); save();
+});
+$("prioToggle").addEventListener("click", function(){
+  state.prioMode = !state.prioMode;
+  renderIngredients();
+  toast(state.prioMode ? t("prioOn") : t("prioOff"));
+});
+var LEFTOVERS = {
+  nasi: ["beras","telur","bawangmerah","bawangputih","kecap"],
+  ayam: ["ayam","bawangmerah","bawangputih","kecap","cabai"],
+  sayur: ["wortel","kol","buncis","bawangputih","telur"],
+  tempetahu: ["tempe","tahu","cabai","bawangmerah","bawangputih","kecap"]
+};
+document.querySelectorAll("[data-leftover]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var key = b.getAttribute("data-leftover");
+    var ings = LEFTOVERS[key] || [];
+    ings.forEach(function(id){ state.selected.add(id); });
+    if (ings.length) state.priority.add(ings[0]);
+    renderIngredients(); renderPlan(); renderWeek(); save();
+    toast(t("toastLeftover"));
+  });
+});
+document.querySelectorAll("[data-preset]").forEach(function(b){
+  b.addEventListener("click", function(){ applyPreset(b.getAttribute("data-preset")); });
+});
+$("popularBtn").addEventListener("click", function(){
+  ["telur","tempe","cabai","bawangmerah","bawangputih","tomat","kecap","beras"].forEach(function(id){ state.selected.add(id); });
+  renderIngredients(); renderPlan(); renderWeek(); save(); toast(t("toastPreset"));
+});
+$("surpriseBtn").addEventListener("click", function(){
+  var byCat = function(cat){ return INGREDIENTS.filter(function(x){ return x[1] === cat; }).map(function(x){ return x[0]; }); };
+  state.selected = new Set([].concat(pickRandom(byCat("protein"),1), pickRandom(byCat("sayur"),3),
+                                     pickRandom(byCat("bumbu"),3), pickRandom(byCat("pokok"),1)));
+  state.priority.clear();
+  renderIngredients(); renderPlan(); renderWeek(); save(); toast(t("toastSurprise"));
+});
+$("clearBtn").addEventListener("click", function(){
+  state.selected.clear(); state.priority.clear();
+  renderIngredients(); renderPlan(); renderWeek(); save();
+});
+function normName(s){ return s.trim().toLowerCase().replace(/\s+/g, " "); }
+function addCustomIngredient(){
+  var input = $("customInput");
+  var raw = input.value.trim().replace(/\s+/g, " ");
+  if (!raw) return;
+  var norm = normName(raw);
+  /* nama lain yang umum -> bahan yang sudah ada di resep */
+  var ALIASES = { "cabe":"cabai", "cabai rawit":"cabai", "cabe rawit":"cabai", "nasi":"beras",
+    "nasi putih":"beras", "daging ayam":"ayam", "telur ayam":"telur", "bawang":"bawangmerah",
+    "daun bawang":"daunbawang", "kacang panjang":"kacangpanjang", "labu":"labusiam",
+    "gula jawa":"gulamerah", "gula aren":"gulamerah", "minyak":"margarin", "mentega":"margarin" };
+  if (ALIASES[norm] && ING[ALIASES[norm]]){
+    var aid = ALIASES[norm];
+    var wasA = state.selected.has(aid);
+    state.selected.add(aid); input.value = "";
+    renderIngredients(); renderPlan(); renderWeek(); save();
+    toast(wasA ? t("toastCustomDup") : t("toastCustomAdded") + ": " + ingName(aid));
+    return;
+  }
+  /* kalau cocok dengan bahan yang sudah ada, pilih bahan itu (ikut menu & belanja) */
+  var match = INGREDIENTS.find(function(x){
+    return x[0] === norm.replace(/ /g, "") || normName(x[2][0]) === norm || normName(x[2][1]) === norm;
+  });
+  if (match){
+    var already = state.selected.has(match[0]);
+    state.selected.add(match[0]); input.value = "";
+    renderIngredients(); renderPlan(); renderWeek(); save();
+    toast(already ? t("toastCustomDup") : t("toastCustomAdded") + ": " + ingName(match[0]));
+    return;
+  }
+  var id = "custom:" + norm.replace(/ /g, "-");
+  if (CUSTOM_ING[id]){
+    var was = state.selected.has(id);
+    state.selected.add(id); input.value = "";
+    renderIngredients(); renderPlan(); renderWeek(); save();
+    toast(was ? t("toastCustomDup") : t("toastCustomAdded") + ": " + CUSTOM_ING[id]);
+    return;
+  }
+  CUSTOM_ING[id] = raw.charAt(0).toUpperCase() + raw.slice(1);
+  state.selected.add(id); input.value = "";
+  renderIngredients(); renderPlan(); renderWeek(); save();
+  toast(t("toastCustomAdded") + ": " + CUSTOM_ING[id]);
+}
+$("customAddBtn").addEventListener("click", addCustomIngredient);
+$("customInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); addCustomIngredient(); }
+});
+$("portionMinus").addEventListener("click", function(){
+  state.portions = Math.max(1, state.portions - 1); renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("portionPlus").addEventListener("click", function(){
+  state.portions = Math.min(6, state.portions + 1); renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("spiceSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-spice]"); if (!b) return;
+  state.spice = Number(b.getAttribute("data-spice")); renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("timeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-time]"); if (!b) return;
+  state.maxTime = Number(b.getAttribute("data-time")); renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("avoidSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-avoid]"); if (!b) return;
+  var key = b.getAttribute("data-avoid");
+  if (state.avoid.has(key)) state.avoid.delete(key); else state.avoid.add(key);
+  renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("modeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-mode]"); if (!b) return;
+  var key = b.getAttribute("data-mode");
+  if (state.modes.has(key)) state.modes.delete(key); else state.modes.add(key);
+  renderPrefs(); renderPlan(); renderWeek(); save();
+});
+$("generateBtn").addEventListener("click", generatePlan);
+$("weekBtn").addEventListener("click", generateWeek);
+$("helpBtn").addEventListener("click", function(){
+  var panel = $("helpPanel");
+  var open = panel.classList.toggle("hidden") === false;
+  $("helpBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open){ seenHelp = true; save(); }
+});
+$("helpClose").addEventListener("click", function(){
+  $("helpPanel").classList.add("hidden");
+  $("helpBtn").setAttribute("aria-expanded", "false");
+  seenHelp = true; save();
+});
+$("tabHistory").addEventListener("click", function(){ state.collTab = "history"; renderCollection(); });
+$("tabFavs").addEventListener("click", function(){ state.collTab = "favs"; renderCollection(); });
+$("tabCooked").addEventListener("click", function(){ state.collTab = "cooked"; renderCollection(); });
+$("collSearch").addEventListener("input", renderCollection);
+
+function handleRecipeAction(e){
+  var wshop = e.target.closest("[data-wshop]");
+  if (wshop){
+    var wid = wshop.getAttribute("data-wshop");
+    if (state.weekBought.has(wid)) state.weekBought.delete(wid); else state.weekBought.add(wid);
+    renderWeek(); return;
+  }
+  var wswap = e.target.closest("[data-wswap]");
+  if (wswap){ swapWeekDay(Number(wswap.getAttribute("data-wswap"))); return; }
+  var shop = e.target.closest("[data-shop]");
+  if (shop){
+    var sid = shop.getAttribute("data-shop");
+    if (state.bought.has(sid)) state.bought.delete(sid); else state.bought.add(sid);
+    renderPlan(); return;
+  }
+  var hbtn = e.target.closest("[data-haction]");
+  if (hbtn){
+    var hid = Number(hbtn.getAttribute("data-hid"));
+    var entry = state.history.find(function(h){ return h.id === hid; });
+    var action = hbtn.getAttribute("data-haction");
+    if (action === "remove"){
+      state.history = state.history.filter(function(h){ return h.id !== hid; });
+      renderCollection(); renderStats(); save();
+    } else if (entry && action === "reuse"){
+      state.selected = new Set(entry.ingredients); state.portions = entry.portions;
+      renderIngredients(); renderPrefs(); renderPlan(); renderWeek(); save(); toast(t("reuse"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (entry && action === "view"){
+      state.selected = new Set(entry.ingredients); state.portions = entry.portions;
+      state.plan = { today: entry.today, tomorrow: entry.tomorrow, ranked: rankRecipes(false),
+                     snapshot: stateKey(), historyId: entry.id };
+      state.bought.clear();
+      if (entry.days && entry.days.length === 7){
+        state.week = { days: entry.days.slice(), ranked: rankRecipes(false),
+                       snapshot: stateKey(), historyId: entry.id };
+        state.weekBought.clear();
+      }
+      renderIngredients(); renderPrefs(); renderPlan(); renderWeek(); save();
+      $("planSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
+  var btn = e.target.closest("[data-action]"); if (!btn) return;
+  var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-action");
+  if (act === "cook") openCook(id, btn.getAttribute("data-day") || "today");
+  else if (act === "swap") swapMenu(btn.getAttribute("data-day"));
+  else if (act === "fav"){
+    if (state.favorites.has(id)){ state.favorites.delete(id); toast(t("toastFavRemove")); }
+    else { state.favorites.add(id); toast(t("toastFavAdd")); }
+    renderPlan(); renderWeek(); renderCollection(); renderStats(); save();
+  }
+  else if (act === "cooked"){
+    if (state.cooked.has(id)){ state.cooked.delete(id); delete state.cookedAt[id]; }
+    else { state.cooked.add(id); state.cookedAt[id] = Date.now(); toast(t("toastCooked")); }
+    renderPlan(); renderWeek(); renderCollection(); renderStats(); save();
+  }
+  else if (act === "copy") copyText(recipeText(RECIPE[id]));
+  else if (act === "share") shareRecipe(RECIPE[id]);
+}
+$("planArea").addEventListener("click", handleRecipeAction);
+$("shoppingArea").addEventListener("click", handleRecipeAction);
+$("collectionArea").addEventListener("click", handleRecipeAction);
+$("weekArea").addEventListener("click", handleRecipeAction);
+
+$("cookClose").addEventListener("click", closeCook);
+$("cookModal").addEventListener("click", function(e){ if (e.target === $("cookModal")) closeCook(); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && $("cookModal").classList.contains("open")) closeCook();
+});
+$("cookPrev").addEventListener("click", function(){ if (cook.step > 0){ cook.step--; renderCook(); } });
+$("cookNext").addEventListener("click", function(){
+  var r = RECIPE[cook.id];
+  if (cook.step < r.steps.length - 1){ cook.step++; renderCook(); }
+  else {
+    state.cooked.add(cook.id); state.cookedAt[cook.id] = Date.now();
+    closeCook(); renderPlan(); renderWeek(); renderCollection(); renderStats(); save(); toast(t("toastCooked"));
+  }
+});
+document.querySelectorAll("[data-timer]").forEach(function(b){
+  b.addEventListener("click", function(){ timer.left = Number(b.getAttribute("data-timer")); timerStart(); });
+});
+$("timerToggle").addEventListener("click", function(){ timer.running ? timerStop() : timerStart(); });
+$("timerReset").addEventListener("click", function(){ timer.left = 0; timerStop(); });
+$("listenBtn").addEventListener("click", speakStep);
+$("stepTimerBtn").addEventListener("click", function(){
+  var mins = Number($("stepTimerBtn").getAttribute("data-step-mins") || 0);
+  if (mins){ timer.left = mins * 60; timerStart(); }
+});
+
+load();
+renderAll();
+if (!seenHelp){
+  $("helpPanel").classList.remove("hidden");
+  $("helpBtn").setAttribute("aria-expanded", "true");
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
