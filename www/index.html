@@ -251,6 +251,31 @@ h1 .grad-text{background:var(--grad);-webkit-background-clip:text;background-cli
       <div class="stat"><b id="statCooked">0</b><span data-i18n="statCooked">Sudah dimasak</span></div>
     </div>
   </header>
+<style>
+.top-panel{position:sticky;top:0;z-index:60;display:flex;gap:8px;overflow-x:auto;padding:10px 4px;background:rgba(10,16,38,.88);backdrop-filter:blur(14px);border-radius:0 0 18px 18px}
+.top-panel button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;padding:11px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.top-panel button.active{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;border:none}
+main section.card{display:none}
+main section.card.panel-show{display:block}
+</style>
+<nav class="top-panel" id="topPanel">
+<button type="button" data-panel="0" class="active">🥬 Bahan</button>
+<button type="button" data-panel="1">🍽️ Menu</button>
+<button type="button" data-panel="2">⚙️ Selera</button>
+<button type="button" data-panel="3">⭐ Koleksi</button>
+</nav>
+<script>
+(function(){
+ var secs=document.querySelectorAll("main section.card");
+ var btns=document.querySelectorAll("#topPanel button");
+ function show(i){secs.forEach(function(s,j){s.classList.toggle("panel-show",i===j)});btns.forEach(function(b,j){b.classList.toggle("active",i===j)});window.scrollTo({top:0,behavior:"smooth"})}
+ btns.forEach(function(b){b.addEventListener("click",function(){show(+b.dataset.panel)})});
+ var gen=document.getElementById("generateBtn");
+ if(gen)gen.addEventListener("click",function(){setTimeout(function(){show(1)},60)});
+ show(0);
+})();
+</script>
+
 
   <div class="bottom-bar">
     <div class="info"><span id="bottomInfo">Pilih bahan dulu ya</span><span id="bottomSub">lalu ketuk Buat Menu</span></div>
